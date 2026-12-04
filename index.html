@@ -930,7 +930,7 @@ Responda APENAS com JSON, neste formato exato:
       if (!f.titulo || !f.artista || vistos.has(chave)) continue;
       vistos.add(chave); saida.push(f);
     }
-    return saida.slice(0, 40);
+    return saida.slice(0, estado.qtd); // alguns modelos devolvem mais do que o pedido
   }
 
   function modoBuscando(ligado) {
