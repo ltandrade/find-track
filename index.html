@@ -588,6 +588,10 @@
       if (a !== -1 && b > a) v = tenta(limpo.slice(a, b + 1));
     }
     if (v && !Array.isArray(v) && typeof v === "object") v = Object.values(v).find(Array.isArray);
+    if (!Array.isArray(v)) { // resposta cortada no meio: aproveita as faixas que vieram completas
+      const itens = (limpo.match(/\{[^{}]*\}/g) || []).map(tenta).filter(o => o && o.titulo && o.artista);
+      if (itens.length) v = itens;
+    }
     if (!Array.isArray(v)) throw new ErroAmigavel("Resposta da IA fora do formato. Tente de novo ou troque de modelo.");
     return v;
   }
@@ -618,7 +622,8 @@
       if (cfg.prov === "openai") corpo.response_format = { type: "json_object" };
       else corpo.temperature = 0.5;
       // sem este teto o OpenRouter reserva a saída máxima do modelo e recusa (402) contas com pouco saldo
-      if (cfg.prov === "openrouter") corpo.max_tokens = 4096;
+      // e o raciocínio longo de alguns modelos consome o teto antes de a lista terminar
+      if (cfg.prov === "openrouter") { corpo.max_tokens = 4096; corpo.reasoning = { effort: "low", exclude: true }; }
       const d = await post(url, corpo, timeout);
       return extrairLista(d?.choices?.[0]?.message?.content);
     };
