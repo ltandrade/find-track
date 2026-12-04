@@ -258,7 +258,7 @@
 
         <div id="resultsContainer">
           <div class="empty-box">
-            Cada usuário conecta suas próprias credenciais apenas no seu navegador. Clique em <b>Conectar Serviços</b> no topo para escolher sua IA (Gemini, OpenAI, Claude ou OpenRouter) e seu streaming (Spotify, YouTube Music, Apple Music ou Deezer).
+            Cada usuário conecta suas próprias credenciais apenas no seu navegador. Clique em <b>Conectar Serviços</b> no topo para escolher sua IA (Gemini, OpenAI, Claude, OpenRouter ou LM Studio) e seu streaming (Spotify, YouTube Music, Apple Music ou Deezer).
           </div>
         </div>
 
@@ -277,7 +277,7 @@
   <div class="modal-backdrop" id="configModal">
     <div class="modal">
       <h2>Conectar IA e Streaming</h2>
-      <p>Informe suas credenciais pessoais. Elas são guardadas apenas no <b>localStorage</b> do seu navegador.</p>
+      <p>Informe suas credenciais ou servidor local. Os dados são guardados apenas no <b>localStorage</b> do seu navegador.</p>
 
       <div class="section-tag">1. Provedor de Inteligência Artificial</div>
       <div class="field">
@@ -287,7 +287,13 @@
           <option value="openai">OpenAI (GPT)</option>
           <option value="openrouter">OpenRouter (vários modelos)</option>
           <option value="anthropic">Anthropic (Claude)</option>
+          <option value="lmstudio">LM Studio (Local)</option>
         </select>
+      </div>
+
+      <div class="field" id="lmstudioUrlField" style="display:none;">
+        <label>URL base do LM Studio</label>
+        <input type="text" id="inpLmstudioUrl" placeholder="http://localhost:1234/v1" autocomplete="off" />
       </div>
 
       <div class="field">
@@ -333,7 +339,7 @@
   </div>
 
   <script>
-    // Sem chaves padrão: cada usuário configura seus próprios serviços
+    // Sem chaves padrão: cada usuário configura seus próprios serviços ou servidor local
     const storage = {
       get: (k, def = "") => { try { return localStorage.getItem(k) || def; } catch { return def; } },
       set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
@@ -344,7 +350,8 @@
       gemini: { key: "Google Gemini API Key", model: "gemini-2.5-flash" },
       openai: { key: "OpenAI API Key (sk-...)", model: "gpt-4o-mini" },
       openrouter: { key: "OpenRouter API Key (sk-or-...)", model: "google/gemini-2.5-flash" },
-      anthropic: { key: "Anthropic API Key (sk-ant-...)", model: "claude-sonnet-4-20250514" }
+      anthropic: { key: "Anthropic API Key (sk-ant-...)", model: "claude-sonnet-4-20250514" },
+      lmstudio: { key: "API Key do LM Studio (opcional — deixe em branco se não usar)", model: "local-model" }
     };
 
     const STREAM_LABELS = {
@@ -375,6 +382,7 @@
       const prov = selAiProvider.value;
       document.getElementById("lblAiKey").textContent = AI_LABELS[prov]?.key || "API Key";
       document.getElementById("inpAiModel").placeholder = `Padrão: ${AI_LABELS[prov]?.model || ""}`;
+      document.getElementById("lmstudioUrlField").style.display = prov === "lmstudio" ? "block" : "none";
       document.getElementById("spotifyExtraFields").style.display =
         selStreamProvider.value === "spotify" ? "block" : "none";
     }
@@ -382,15 +390,21 @@
     selAiProvider.addEventListener("change", syncModalLabels);
     selStreamProvider.addEventListener("change", syncModalLabels);
 
+    function isAiConfigured(prov, apiKey) {
+      return prov === "lmstudio" ? true : Boolean(apiKey.trim());
+    }
+
     function updateHeaderBadge() {
       const prov = storage.get("lupa_ai_provider", "gemini");
-      const hasAiKey = Boolean(storage.get("lupa_ai_key").trim());
+      const apiKey = storage.get("lupa_ai_key");
+      const configured = isAiConfigured(prov, apiKey);
       const stream = storage.get("lupa_stream_provider", "spotify");
-      document.getElementById("apiDot").classList.toggle("ready", hasAiKey);
-      document.getElementById("configSummary").textContent = hasAiKey
-        ? `${prov.toUpperCase()} + ${STREAM_LABELS[stream] || "Streaming"}`
+      const provLabel = prov === "lmstudio" ? "LM STUDIO" : prov.toUpperCase();
+      document.getElementById("apiDot").classList.toggle("ready", configured);
+      document.getElementById("configSummary").textContent = configured
+        ? `${provLabel} + ${STREAM_LABELS[stream] || "Streaming"}`
         : "Conectar Serviços";
-      if (hasAiKey && statusText.textContent.startsWith("Conecte sua IA")) {
+      if (configured && statusText.textContent.startsWith("Conecte sua IA")) {
         statusText.textContent = "Pronto para buscar.";
       }
     }
@@ -420,6 +434,7 @@
 
     function openConfigModal() {
       selAiProvider.value = storage.get("lupa_ai_provider", "gemini");
+      document.getElementById("inpLmstudioUrl").value = storage.get("lupa_lmstudio_url", "http://localhost:1234/v1");
       document.getElementById("inpAiKey").value = storage.get("lupa_ai_key");
       document.getElementById("inpAiModel").value = storage.get("lupa_ai_model");
       selStreamProvider.value = storage.get("lupa_stream_provider", "spotify");
@@ -433,7 +448,7 @@
     document.getElementById("btnCloseConfig").addEventListener("click", () => configModal.classList.remove("open"));
 
     document.getElementById("btnLogoutAll").addEventListener("click", () => {
-      ["lupa_ai_key", "lupa_ai_model", "lupa_sp_id", "lupa_sp_secret"].forEach(k => storage.del(k));
+      ["lupa_ai_key", "lupa_ai_model", "lupa_lmstudio_url", "lupa_sp_id", "lupa_sp_secret"].forEach(k => storage.del(k));
       spotifyToken = null;
       openConfigModal();
       updateHeaderBadge();
@@ -441,6 +456,7 @@
 
     document.getElementById("btnSaveConfig").addEventListener("click", () => {
       storage.set("lupa_ai_provider", selAiProvider.value);
+      storage.set("lupa_lmstudio_url", document.getElementById("inpLmstudioUrl").value.trim() || "http://localhost:1234/v1");
       storage.set("lupa_ai_key", document.getElementById("inpAiKey").value.trim());
       storage.set("lupa_ai_model", document.getElementById("inpAiModel").value.trim());
       storage.set("lupa_stream_provider", selStreamProvider.value);
@@ -563,6 +579,29 @@
         return parseJsonArray(text);
       }
 
+      if (cfg.provider === "lmstudio") {
+        const baseUrl = (cfg.lmstudioUrl || "http://localhost:1234/v1").replace(/\/+$/, "");
+        const endpoint = baseUrl.endsWith("/v1")
+          ? `${baseUrl}/chat/completions`
+          : `${baseUrl}/v1/chat/completions`;
+        const headers = { "Content-Type": "application/json" };
+        if (cfg.apiKey) {
+          headers["Authorization"] = `Bearer ${cfg.apiKey}`;
+        }
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model: model || "local-model",
+            temperature: 0.5,
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error?.message || `LM Studio HTTP ${res.status}`);
+        return parseJsonArray(data?.choices?.[0]?.message?.content || "[]");
+      }
+
       throw new Error("Provedor de IA não suportado.");
     }
 
@@ -620,7 +659,6 @@
         } catch {}
       }
 
-      // Conferência pública via iTunes Search API (funciona sem login extra)
       if (!found) {
         try {
           const r = await fetch(`[https://itunes.apple.com/search?term=$](https://itunes.apple.com/search?term=$){encodeURIComponent(query)}&entity=song&limit=1`);
@@ -646,6 +684,7 @@
 
       const cfg = {
         provider: storage.get("lupa_ai_provider", "gemini"),
+        lmstudioUrl: storage.get("lupa_lmstudio_url", "http://localhost:1234/v1").trim(),
         apiKey: storage.get("lupa_ai_key").trim(),
         model: storage.get("lupa_ai_model").trim(),
         stream: storage.get("lupa_stream_provider", "spotify"),
@@ -653,7 +692,7 @@
         spSecret: storage.get("lupa_sp_secret").trim()
       };
 
-      if (!cfg.apiKey) {
+      if (!isAiConfigured(cfg.provider, cfg.apiKey)) {
         openConfigModal();
         document.getElementById("inpAiKey").focus();
         return;
@@ -705,7 +744,10 @@ Retorne APENAS um array JSON puro onde cada item tenha exatamente estas chaves:
         saveRecent(term, verified.filter(t => t.found).length);
         renderResults();
       } catch (err) {
-        errorBox.innerHTML = `<strong>Erro na conexão (${escapeHtml(cfg.provider)}):</strong> ${escapeHtml(err.message)}<br>Clique em <b>Conectar Serviços</b> para revisar sua chave e modelo.`;
+        const extraHint = cfg.provider === "lmstudio"
+          ? "<br>Confira se o servidor do LM Studio está ativo em <b>http://localhost:1234</b> com um modelo carregado, <b>CORS</b> habilitado e acesso local permitido no navegador."
+          : "";
+        errorBox.innerHTML = `<strong>Erro na conexão (${escapeHtml(cfg.provider)}):</strong> ${escapeHtml(err.message)}${extraHint}<br>Clique em <b>Conectar Serviços</b> para revisar sua configuração.`;
         errorBox.style.display = "block";
         statusText.textContent = "Falha ao buscar.";
       } finally {
