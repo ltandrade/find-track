@@ -160,6 +160,18 @@
     .ou { display: block; margin: var(--margem) 0 12px; opacity: 0.8; }
     .passo__acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 12px var(--gutter); }
     .passo__acoes button.link-m { background: none; border: 0; padding: 4px 0; }
+    .seletor { margin-top: var(--gutter); }
+    .seletor .tag { border-color: var(--base-off-white); color: var(--base-off-white); padding: 6px 10px; }
+    .seletor .tag:hover { background: rgba(244, 242, 237, 0.12); }
+    .seletor .tag[aria-pressed="true"] { background: var(--base-off-white); color: var(--base-preto); }
+    .modelos { max-height: 250px; overflow-y: auto; border: 1px solid var(--base-off-white); margin-top: 12px; }
+    .modelo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; text-align: left; background: none; border: 0;
+      border-bottom: 1px solid rgba(244, 242, 237, 0.25); color: var(--base-off-white); padding: 10px 12px; }
+    .modelo:last-child { border-bottom: 0; }
+    .modelo:hover { background: rgba(244, 242, 237, 0.12); }
+    .modelo[aria-selected="true"] { background: var(--base-off-white); color: var(--base-preto); }
+    .modelo .label-s { flex-shrink: 0; }
+    .modelos > p { margin: 0; padding: 12px; }
     .campo { margin-top: var(--gutter); }
     .campo label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
     .campo__linha { display: flex; gap: 12px; align-items: flex-end; }
@@ -289,6 +301,12 @@
           <label class="label-s" for="inpModelo"><span>Modelo</span><span>Opcional</span></label>
           <input type="text" id="inpModelo" list="listaModelos" placeholder="Automático" autocomplete="off" spellcheck="false" />
           <datalist id="listaModelos"></datalist>
+        </div>
+
+        <div class="seletor" id="seletorOr" hidden>
+          <div class="tags" id="filtroOr" role="group" aria-label="Filtrar modelos"></div>
+          <div class="modelos" id="listaOr" role="listbox" aria-label="Modelos do OpenRouter"></div>
+          <p class="texto-s" id="notaOr"></p>
         </div>
 
         <div class="teste">
@@ -492,8 +510,14 @@
       try { gratis = (await http("https://openrouter.ai/api/v1/key", op, lim))?.data?.is_free_tier === true; }
       catch (e) { if (e.status !== 404) throw e; }
       const d = await http("https://openrouter.ai/api/v1/models", {}, lim);
-      const lista = (d?.data || []).map(m => ({ id: m.id }));
-      lista.gratis = gratis; // conta sem créditos comprados: só modelos ":free" funcionam
+      const zero = v => Number(v) === 0;
+      const lista = (d?.data || []).filter(m => !/:batch$/.test(m.id)).map(m => ({
+        id: m.id, nome: String(m.name || m.id), criado: m.created || 0,
+        aberto: Boolean(m.is_open_weight || m.hugging_face_id),
+        gratis: zero(m.pricing?.prompt) && zero(m.pricing?.completion),
+        preco: Number(m.pricing?.prompt) * 1e6 || 0 // US$ por milhão de tokens de entrada
+      }));
+      lista.gratis = gratis; // conta sem créditos comprados: só modelos gratuitos funcionam
       return lista;
     }
     const d = await http(baseLm(cfg.lmUrl) + "/models", op, { timeout: 6000, signal });
@@ -518,23 +542,37 @@
       return (ord.find(m => /sonnet/.test(m.id)) || ord[0]).id;
     }
     if (prov === "openrouter") {
-      if (modelos.gratis) {
-        const livre = ids.includes("openrouter/free") ? "openrouter/free" : (ids.find(id => /gemini.*:free$/.test(id)) || ids.find(id => /:free$/.test(id)));
-        if (livre) return livre;
-      }
+      if (modelos.gratis) { const fila = filaGratis(modelos); if (fila.length) return fila[0]; }
       return ids.includes(reserva) ? reserva : (ids.find(id => /gemini.*flash/.test(id)) || "openrouter/auto");
     }
     return ids[0];
   }
 
+  // Modelos gratuitos em ordem de preferência: os maiores primeiro. O roteador "openrouter/free" fica de fora
+  // porque sorteia modelos muito pequenos, que respondem vazio ou travam.
+  function filaGratis(modelos) {
+    const tam = id => { const m = id.match(/(\d+(?:\.\d+)?)b(?![a-z])/); return m ? parseFloat(m[1]) : null; };
+    const nota = m => { const t = tam(m.id); return t === null ? 15 : t; };
+    return modelos.filter(m => m.gratis && m.id !== "openrouter/free" && !/toolcall|nano|lightning/.test(m.id))
+      .sort((a, b) => nota(b) - nota(a) || b.criado - a.criado).map(m => m.id);
+  }
+  let modelosOr = null; // última lista carregada do OpenRouter (para o seletor do painel)
+  function guardarModelos(prov, modelos) {
+    const auto = escolherModelo(prov, modelos);
+    pref.set("auto_" + prov, auto);
+    if (prov === "openrouter") {
+      modelosOr = modelos;
+      pref.set("fila_openrouter", JSON.stringify(modelos.gratis ? filaGratis(modelos).slice(0, 4) : []));
+    }
+    return auto;
+  }
+
   async function resolverModelo(cfg, signal) {
     if (cfg.modelo) return cfg.modelo;
     const salvo = pref.get("auto_" + cfg.prov);
-    if (salvo) return salvo;
+    if (salvo && salvo !== "openrouter/free") return salvo; // versão anterior usava o roteador gratuito, pouco confiável
     try {
-      const m = escolherModelo(cfg.prov, await listarModelos(cfg, signal));
-      pref.set("auto_" + cfg.prov, m);
-      return m;
+      return guardarModelos(cfg.prov, await listarModelos(cfg, signal));
     } catch (e) {
       if (e?.name === "AbortError") throw e;
       return PROVEDORES[cfg.prov].reserva;
@@ -575,11 +613,28 @@
     const url = cfg.prov === "openai" ? "https://api.openai.com/v1/chat/completions"
       : cfg.prov === "openrouter" ? "https://openrouter.ai/api/v1/chat/completions"
       : baseLm(cfg.lmUrl) + "/chat/completions";
-    const corpo = { model: modelo, messages: [{ role: "user", content: prompt }] };
-    if (cfg.prov === "openai") corpo.response_format = { type: "json_object" };
-    else corpo.temperature = 0.5;
-    const d = await post(url, corpo, cfg.prov === "lmstudio" ? 300000 : 120000);
-    return extrairLista(d?.choices?.[0]?.message?.content);
+    const chamar = async (m, timeout) => {
+      const corpo = { model: m, messages: [{ role: "user", content: prompt }] };
+      if (cfg.prov === "openai") corpo.response_format = { type: "json_object" };
+      else corpo.temperature = 0.5;
+      const d = await post(url, corpo, timeout);
+      return extrairLista(d?.choices?.[0]?.message?.content);
+    };
+    // conta OpenRouter gratuita no automático: se um modelo gratuito estiver lotado ou mudo, tenta o próximo
+    const fila = (cfg.prov === "openrouter" && !cfg.modelo) ? pref.json("fila_openrouter", []) : [];
+    if (fila.length < 2) return chamar(modelo, cfg.prov === "lmstudio" ? 300000 : 120000);
+    let ultimo;
+    for (const [i, m] of fila.slice(0, 3).entries()) {
+      if (i) definirStatus(`Modelo gratuito ocupado ✦ tentando ${m.split("/").pop()}…`);
+      try { return await chamar(m, 70000); }
+      catch (e) {
+        if (e?.name === "AbortError") throw e;
+        const tentaOutro = e instanceof ErroAmigavel || [0, 404, 408, 429].includes(e.status) || e.status >= 500;
+        if (!tentaOutro) throw e;
+        ultimo = e;
+      }
+    }
+    throw ultimo instanceof ErroAmigavel ? ultimo : new ErroAmigavel("Os modelos gratuitos do OpenRouter estão lotados agora. Tente de novo em instantes ou escolha outro modelo em Conexões.");
   }
 
   /* ═════════ Catálogo / streaming ═════════ */
@@ -1056,12 +1111,59 @@ if faltando:
     $("inpSpId").value = cfg.spId;
     $("inpSpSecret").value = cfg.spSecret;
     $("chkLembrar").checked = lembrar();
+    desenharSeletor();
+  }
+
+  const FILTROS_OR = {
+    claude: ["Claude", m => /^anthropic\//.test(m.id)],
+    abertos_gratis: ["Open source grátis", m => m.aberto && m.gratis],
+    abertos: ["Open source", m => m.aberto],
+    todos: ["Todos", () => true]
+  };
+  let filtroOr = null;
+
+  function desenharSeletor() {
+    const cfg = lerCfg(), caixaS = $("seletorOr");
+    caixaS.hidden = !(cfg.prov === "openrouter" && modelosOr);
+    if (caixaS.hidden) return;
+    filtroOr = filtroOr || (modelosOr.gratis ? "abertos_gratis" : "claude");
+    $("filtroOr").replaceChildren(...Object.entries(FILTROS_OR).map(([id, [rotulo, teste]]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tag label-s"; b.setAttribute("aria-pressed", String(id === filtroOr));
+      b.textContent = `${rotulo} (${modelosOr.filter(teste).length})`;
+      b.addEventListener("click", () => { filtroOr = id; desenharSeletor(); });
+      return b;
+    }));
+    const busca = norm($("inpModelo").value === cfg.modelo ? "" : $("inpModelo").value);
+    const lista = modelosOr.filter(FILTROS_OR[filtroOr][1]).filter(m => !busca || norm(m.id + " " + m.nome).includes(busca))
+      .sort((a, b) => b.criado - a.criado);
+    const linha = (id, nome, etiqueta) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "modelo"; b.setAttribute("role", "option"); b.setAttribute("aria-selected", String(id === cfg.modelo));
+      b.innerHTML = `<span class="texto-s">${esc(nome)}</span><span class="label-s">${esc(etiqueta)}</span>`;
+      b.addEventListener("click", () => {
+        id ? pref.set("model_openrouter", id) : pref.del("model_openrouter");
+        $("inpModelo").value = id; desenharSeletor();
+      });
+      return b;
+    };
+    const auto = pref.get("auto_openrouter");
+    const nos = [linha("", `Automático${auto ? " — " + auto : ""}`, "Padrão"),
+      ...lista.map(m => linha(m.id, m.nome, m.gratis ? "Grátis" : `US$ ${m.preco < 0.1 ? m.preco.toFixed(3) : m.preco.toFixed(2)}/M`))];
+    if (!lista.length) { const p = document.createElement("p"); p.className = "texto-s"; p.textContent = "Nenhum modelo com esse filtro."; nos.push(p); }
+    $("listaOr").replaceChildren(...nos);
+    const escolhido = modelosOr.find(m => m.id === cfg.modelo);
+    $("notaOr").textContent = modelosOr.gratis && escolhido && !escolhido.gratis
+      ? "Este modelo é pago e sua conta OpenRouter está sem créditos: a busca vai falhar até você adicionar créditos lá, ou escolha um gratuito."
+      : modelosOr.gratis ? "Sua conta OpenRouter está sem créditos: só os modelos marcados como Grátis funcionam. Claude e os demais pagos pedem créditos."
+      : "Preço em dólares por milhão de tokens de entrada. Uma busca gasta poucos milhares de tokens.";
   }
 
   function abrirPainel(foco) {
     desenharPainel();
     if (!painel.open) painel.showModal();
     const cfg = lerCfg();
+    if (cfg.prov === "openrouter" && cfg.chave && !modelosOr) testarIa(); // carrega a lista de modelos
     if (foco === "stream") $("tilesStream").querySelector('[aria-pressed="true"]')?.focus();
     else if (!PROVEDORES[cfg.prov].semChave && !cfg.chave) $("inpChave").focus();
   }
@@ -1075,9 +1177,8 @@ if faltando:
     msg("msgIa", `Falando com ${p.nome}…`);
     try {
       const modelos = await listarModelos(cfg, ctrl.signal);
-      const auto = escolherModelo(cfg.prov, modelos);
+      const auto = guardarModelos(cfg.prov, modelos);
       pref.set("ok_" + cfg.prov, "1");
-      pref.set("auto_" + cfg.prov, auto);
       $("listaModelos").replaceChildren(...modelos.slice(0, 300).map(m => Object.assign(document.createElement("option"), { value: m.id })));
       if (cfg.prov === "lmstudio" && !modelos.length) msg("msgIa", "Servidor encontrado, mas sem modelo carregado. Carregue um modelo no LM Studio.", "erro");
       else msg("msgIa", `Conectado ✓ ${modelos.length} modelos disponíveis. ${modelos.gratis && !cfg.modelo ? "Conta sem créditos: usando o modelo gratuito" : "Usando"} ${cfg.modelo || auto}.`, "ok");
@@ -1100,6 +1201,7 @@ if faltando:
     if (detectado && detectado !== prov) { prov = detectado; pref.set("ai_provider", prov); toast(`Chave reconhecida: ${PROVEDORES[prov].nome}`); }
     segredo.set("key_" + prov, valor);
     pref.del("ok_" + prov); pref.del("auto_" + prov);
+    if (prov === "openrouter") { modelosOr = null; pref.del("fila_openrouter"); }
     desenharPainel(); atualizarCabecalho();
     if (autoTestar && valor) testarIa();
   }
@@ -1147,6 +1249,7 @@ if faltando:
       toast("OpenRouter conectado");
       definirStatus("Pronto para buscar.");
       $("campoBusca").focus();
+      pref.del("fila_openrouter");
       resolverModelo(lerCfg()).catch(() => {}); // já deixa o modelo escolhido
     } catch {
       definirStatus("Login não concluído.");
@@ -1189,7 +1292,8 @@ if faltando:
     $("btnVer").textContent = mostrar ? "Ocultar" : "Mostrar";
     $("btnVer").setAttribute("aria-pressed", String(mostrar));
   });
-  $("inpModelo").addEventListener("change", () => { const p = lerCfg().prov; const v = $("inpModelo").value.trim(); v ? pref.set("model_" + p, v) : pref.del("model_" + p); });
+  $("inpModelo").addEventListener("input", desenharSeletor); // digitar filtra a lista do OpenRouter
+  $("inpModelo").addEventListener("change", () => { const p = lerCfg().prov; const v = $("inpModelo").value.trim(); v ? pref.set("model_" + p, v) : pref.del("model_" + p); desenharSeletor(); });
   $("inpUrl").addEventListener("change", () => {
     const v = $("inpUrl").value.trim();
     if (v && !/^https?:\/\//i.test(v)) { msg("msgIa", "O endereço precisa começar com http:// ou https://", "erro"); return; }
@@ -1215,7 +1319,8 @@ if faltando:
   $("btnDesconectar").addEventListener("click", () => {
     CHAVES_SEGREDO.forEach(k => segredo.del(k));
     Object.keys(PROVEDORES).forEach(p => ["model_", "ok_", "auto_"].forEach(pre => pref.del(pre + p)));
-    ["sp_id", "lmstudio_url"].forEach(k => pref.del(k));
+    ["sp_id", "lmstudio_url", "fila_openrouter"].forEach(k => pref.del(k));
+    modelosOr = null;
     spToken = null;
     $("inpChave").value = "";
     msg("msgIa", "Chaves apagadas deste navegador."); msg("msgSp", "");
