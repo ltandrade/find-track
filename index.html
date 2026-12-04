@@ -468,7 +468,7 @@
       ? "LM Studio não respondeu. Inicie o servidor local, carregue um modelo e ative o CORS."
       : `Sem resposta de ${nome}. Confira a internet ou bloqueadores do navegador.`;
     if (s === 401 || s === 403 || (s === 400 && /api[ _]?key/i.test(e.message))) return `${nome} recusou a chave. Confira se está completa e ativa.`;
-    if (s === 402) return `Sem créditos em ${nome}.`;
+    if (s === 402) return `Saldo insuficiente em ${nome} para este modelo. Adicione créditos ou escolha um gratuito.`;
     if (s === 404) return `Modelo não encontrado em ${nome}. Use o automático.`;
     if (s === 429) return `Limite de uso de ${nome} atingido. Tente mais tarde.`;
     if (s >= 500) return `${nome} está instável (erro ${s}). Tente de novo.`;
@@ -617,6 +617,8 @@
       const corpo = { model: m, messages: [{ role: "user", content: prompt }] };
       if (cfg.prov === "openai") corpo.response_format = { type: "json_object" };
       else corpo.temperature = 0.5;
+      // sem este teto o OpenRouter reserva a saída máxima do modelo e recusa (402) contas com pouco saldo
+      if (cfg.prov === "openrouter") corpo.max_tokens = 4096;
       const d = await post(url, corpo, timeout);
       return extrairLista(d?.choices?.[0]?.message?.content);
     };
