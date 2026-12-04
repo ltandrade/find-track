@@ -55,8 +55,6 @@
     .pf-pill:hover { background: var(--base-preto); color: var(--acento-lima); border-color: var(--base-preto); }
     .pf-pill--contorno:hover { background: var(--base-off-white); color: var(--base-preto); border-color: var(--base-off-white); }
     .pf-pill:focus-visible { outline: 2px solid var(--acento-roxo); outline-offset: 3px; }
-    .pf-selo { display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box;
-      border-radius: 50%; background: var(--acento-lima); color: var(--base-preto); padding: var(--gutter); transform: rotate(12deg); }
     .pf-faixa { display: flex; align-items: center; min-height: 80px; background: var(--acento-lima); color: var(--base-preto); }
     .pf-meta { display: flex; flex-direction: column; }
 
@@ -72,7 +70,7 @@
     .wrap { max-width: 1440px; margin: 0 auto; padding-left: var(--margem); padding-right: var(--margem); }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    .topo { display: flex; justify-content: space-between; align-items: center; gap: var(--gutter); padding-top: var(--gutter); padding-bottom: var(--gutter); }
+    .topo { display: flex; justify-content: flex-end; align-items: center; gap: var(--gutter); padding-top: var(--gutter); padding-bottom: var(--gutter); }
     .conexao { display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 8px 0; }
     .conexao__estado { padding: 4px 8px; border: 1px solid var(--base-preto); }
     .conexao__estado[data-ok="1"] { background: var(--acento-lima); border-color: var(--acento-lima); }
@@ -81,9 +79,6 @@
     .hero { padding-top: var(--margem); padding-bottom: var(--margem); }
     .hero__cab { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--margem); }
         .hero .texto-l { max-width: 720px; margin: var(--gutter) 0 0; }
-    .pf-selo { width: 150px; height: 150px; flex-shrink: 0; }
-    .pf-selo.girando { animation: giro 2.4s linear infinite; }
-    @keyframes giro { from { transform: rotate(12deg); } to { transform: rotate(372deg); } }
 
     .busca { display: flex; align-items: flex-end; gap: var(--gutter); margin-top: var(--margem); }
     .busca input { flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 2px solid var(--base-preto);
@@ -159,6 +154,12 @@
     .tile:hover { background: rgba(244, 242, 237, 0.12); }
     .tile[aria-pressed="true"] { background: var(--base-off-white); color: var(--base-preto); }
     .tile .label-s { opacity: 0.8; }
+    .entrar { display: flex; align-items: center; gap: var(--gutter); }
+    .entrar .texto-s { margin: 0; }
+    .painel .pf-pill:not(.pf-pill--contorno):hover { background: var(--base-off-white); color: var(--base-preto); border-color: var(--base-off-white); }
+    .ou { display: block; margin: var(--margem) 0 12px; opacity: 0.8; }
+    .passo__acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 12px var(--gutter); }
+    .passo__acoes button.link-m { background: none; border: 0; padding: 4px 0; }
     .campo { margin-top: var(--gutter); }
     .campo label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
     .campo__linha { display: flex; gap: 12px; align-items: flex-end; }
@@ -188,7 +189,6 @@
 <body>
 
   <header class="wrap topo">
-    <span class="label-m">Track Finder</span>
     <button class="conexao" id="btnConexao" type="button" aria-haspopup="dialog">
       <span class="label-s conexao__estado" id="estadoIa" data-ok="0">IA: não conectada</span>
       <span class="label-s conexao__estado" id="estadoStream" data-ok="1">Spotify</span>
@@ -202,7 +202,6 @@
         <h1 class="pf-titulo display-l">Track <em>Finder</em></h1>
         <p class="texto-l">Digite uma palavra, frase ou tema e encontre músicas que usam isso como metáfora, gíria ou expressão — em português, inglês e espanhol.</p>
       </div>
-      <div class="pf-selo label-m" id="selo" aria-hidden="true">Metáforas ✦ gírias ✦ trocadilhos</div>
     </div>
 
     <form class="busca" id="formBusca" role="search">
@@ -263,6 +262,11 @@
 
       <section class="bloco">
         <span class="label-m">01 / Inteligência artificial</span>
+        <div class="entrar">
+          <button class="pf-pill label-m" id="btnEntrarOr" type="button">Entrar com OpenRouter ↗</button>
+          <p class="texto-s" id="txtEntrar">Um clique, sem copiar chave: você autoriza na página do OpenRouter e volta conectado. Dá acesso a Gemini, GPT, Claude e a modelos gratuitos.</p>
+        </div>
+        <span class="label-s ou">Ou conecte com chave própria</span>
         <div class="tiles" id="tilesIa" role="group" aria-label="Provedor de IA"></div>
 
         <div class="campo" id="campoUrl" hidden>
@@ -288,7 +292,7 @@
         </div>
 
         <div class="teste">
-          <button class="pf-pill label-m" id="btnTestar" type="button">Testar conexão</button>
+          <button class="pf-pill pf-pill--contorno label-m" id="btnTestar" type="button">Testar conexão</button>
           <p class="texto-s teste__msg" id="msgIa" role="status" aria-live="polite"></p>
         </div>
       </section>
@@ -484,10 +488,13 @@
     }
     if (cfg.prov === "openrouter") {
       // a lista de modelos é pública; a chave é validada à parte
-      try { await http("https://openrouter.ai/api/v1/key", op, lim); }
+      let gratis = false;
+      try { gratis = (await http("https://openrouter.ai/api/v1/key", op, lim))?.data?.is_free_tier === true; }
       catch (e) { if (e.status !== 404) throw e; }
       const d = await http("https://openrouter.ai/api/v1/models", {}, lim);
-      return (d?.data || []).map(m => ({ id: m.id }));
+      const lista = (d?.data || []).map(m => ({ id: m.id }));
+      lista.gratis = gratis; // conta sem créditos comprados: só modelos ":free" funcionam
+      return lista;
     }
     const d = await http(baseLm(cfg.lmUrl) + "/models", op, { timeout: 6000, signal });
     return (d?.data || []).map(m => ({ id: m.id }));
@@ -510,7 +517,13 @@
       const ord = porData(modelos);
       return (ord.find(m => /sonnet/.test(m.id)) || ord[0]).id;
     }
-    if (prov === "openrouter") return ids.includes(reserva) ? reserva : (ids.find(id => /gemini.*flash/.test(id)) || "openrouter/auto");
+    if (prov === "openrouter") {
+      if (modelos.gratis) {
+        const livre = ids.includes("openrouter/free") ? "openrouter/free" : (ids.find(id => /gemini.*:free$/.test(id)) || ids.find(id => /:free$/.test(id)));
+        if (livre) return livre;
+      }
+      return ids.includes(reserva) ? reserva : (ids.find(id => /gemini.*flash/.test(id)) || "openrouter/auto");
+    }
     return ids[0];
   }
 
@@ -675,6 +688,8 @@
       spSecret: segredo.get("sp_secret").trim()
     };
   }
+  // o login em um clique precisa de endereço https (ou localhost); não funciona abrindo o arquivo direto
+  const PODE_OAUTH = window.isSecureContext && /^https?:$/.test(location.protocol) && Boolean(window.crypto?.subtle);
   const iaPronta = cfg => PROVEDORES[cfg.prov].semChave ? pref.get("ok_" + cfg.prov) === "1" : Boolean(cfg.chave);
 
   /* ═════════ Filtros ═════════ */
@@ -791,8 +806,12 @@
         <div class="passo" data-feito="${pronta ? 1 : 0}">
           <span class="label-m"><span>01${pronta ? " ✓" : ""}</span></span>
           <h2 class="display-s">${pronta ? `${esc(PROVEDORES[cfg.prov].curto)} conectado` : "Conecte uma IA"}</h2>
-          <p class="texto-m">${pronta ? "Você pode trocar de provedor ou de modelo quando quiser." : "Cole a chave do Gemini, OpenAI, Claude ou OpenRouter — o provedor é reconhecido sozinho. Ou use o LM Studio, local e sem chave."}</p>
-          <button class="pf-pill ${pronta ? "pf-pill--contorno-escuro" : ""} label-m" type="button" data-abrir="ia">${pronta ? "Trocar IA" : "Conectar agora"}</button>
+          <p class="texto-m">${pronta ? "Você pode trocar de provedor ou de modelo quando quiser." : PODE_OAUTH ? "Entre com o OpenRouter em um clique, sem copiar chave. Ou use sua própria chave do Gemini, OpenAI ou Claude, ou o LM Studio local." : "Cole a chave do Gemini, OpenAI, Claude ou OpenRouter — o provedor é reconhecido sozinho. Ou use o LM Studio, local e sem chave."}</p>
+          <div class="passo__acoes">
+            ${pronta ? `<button class="pf-pill pf-pill--contorno-escuro label-m" type="button" data-abrir="ia">Trocar IA</button>`
+              : PODE_OAUTH ? `<button class="pf-pill label-m" type="button" data-entrar>Entrar com OpenRouter ↗</button><button class="link-m" type="button" data-abrir="ia">Usar chave própria</button>`
+              : `<button class="pf-pill label-m" type="button" data-abrir="ia">Conectar agora</button>`}
+          </div>
         </div>
         <div class="passo" data-feito="1">
           <span class="label-m"><span>02 ✓</span></span>
@@ -871,7 +890,6 @@ Responda APENAS com JSON, neste formato exato:
 
   function modoBuscando(ligado) {
     $("btnBuscar").textContent = ligado ? "Cancelar" : "Buscar";
-    $("selo").classList.toggle("girando", ligado);
     $("resultados").setAttribute("aria-busy", String(ligado));
   }
 
@@ -1062,7 +1080,7 @@ if faltando:
       pref.set("auto_" + cfg.prov, auto);
       $("listaModelos").replaceChildren(...modelos.slice(0, 300).map(m => Object.assign(document.createElement("option"), { value: m.id })));
       if (cfg.prov === "lmstudio" && !modelos.length) msg("msgIa", "Servidor encontrado, mas sem modelo carregado. Carregue um modelo no LM Studio.", "erro");
-      else msg("msgIa", `Conectado ✓ ${modelos.length} modelos disponíveis. Usando ${cfg.modelo || auto}.`, "ok");
+      else msg("msgIa", `Conectado ✓ ${modelos.length} modelos disponíveis. ${modelos.gratis && !cfg.modelo ? "Conta sem créditos: usando o modelo gratuito" : "Usando"} ${cfg.modelo || auto}.`, "ok");
     } catch (e) {
       if (e?.name === "AbortError") return;
       pref.del("ok_" + cfg.prov);
@@ -1095,6 +1113,47 @@ if faltando:
     catch (e) { msg("msgSp", e.status === 400 || e.status === 401 ? "O Spotify recusou as credenciais. Confira Client ID e Secret." : "Não consegui falar com o Spotify agora.", "erro"); }
   }
 
+  /* ═════════ Login em um clique: OpenRouter (OAuth PKCE, sem client secret) ═════════ */
+  const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+  async function entrarOpenRouter() {
+    if (!PODE_OAUTH) return;
+    const verificador = b64url(crypto.getRandomValues(new Uint8Array(32)));
+    const desafio = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verificador)));
+    SS.set("lupa_pkce", verificador); // fica só nesta aba, até a volta
+    const volta = location.origin + location.pathname;
+    location.assign(`https://openrouter.ai/auth?callback_url=${encodeURIComponent(volta)}&code_challenge=${desafio}&code_challenge_method=S256`);
+  }
+
+  async function concluirLoginOpenRouter() {
+    const params = new URLSearchParams(location.search), codigo = params.get("code");
+    if (!codigo) return;
+    params.delete("code"); // tira o código da barra de endereço e do histórico
+    history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : "") + location.hash);
+    const verificador = SS.get("lupa_pkce");
+    SS.del("lupa_pkce");
+    if (!verificador) return; // código que não veio de um login iniciado aqui
+    definirStatus("Concluindo o login no OpenRouter…");
+    try {
+      const d = await http("https://openrouter.ai/api/v1/auth/keys", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: codigo, code_verifier: verificador, code_challenge_method: "S256" })
+      }, { timeout: 20000 });
+      if (!d?.key) throw new ErroHttp(500);
+      pref.set("ai_provider", "openrouter");
+      segredo.set("key_openrouter", d.key);
+      pref.set("ok_openrouter", "1"); pref.del("auto_openrouter");
+      atualizarCabecalho(); desenharResultados();
+      toast("OpenRouter conectado");
+      definirStatus("Pronto para buscar.");
+      $("campoBusca").focus();
+      resolverModelo(lerCfg()).catch(() => {}); // já deixa o modelo escolhido
+    } catch {
+      definirStatus("Login não concluído.");
+      mostrarErro("Não consegui concluir o login no OpenRouter. Tente de novo ou conecte com uma chave própria.");
+    }
+  }
+
   /* ═════════ Eventos ═════════ */
   $("formBusca").addEventListener("submit", e => { e.preventDefault(); buscar(); });
   $("btnConexao").addEventListener("click", () => abrirPainel("ia"));
@@ -1102,7 +1161,15 @@ if faltando:
   $("soConfirmadas").addEventListener("click", () => alternarConfirmadas());
   $("btnCopiar").addEventListener("click", copiarLista);
   $("btnScript").addEventListener("click", baixarScript);
-  $("resultados").addEventListener("click", e => { const b = e.target.closest("[data-abrir]"); if (b) abrirPainel(b.dataset.abrir); });
+  $("resultados").addEventListener("click", e => {
+    if (e.target.closest("[data-entrar]")) return entrarOpenRouter();
+    const b = e.target.closest("[data-abrir]"); if (b) abrirPainel(b.dataset.abrir);
+  });
+  $("btnEntrarOr").addEventListener("click", entrarOpenRouter);
+  if (!PODE_OAUTH) {
+    $("btnEntrarOr").hidden = true;
+    $("txtEntrar").textContent = "O login em um clique com OpenRouter funciona no site publicado. Abrindo o arquivo direto do computador, conecte com uma chave abaixo.";
+  }
 
   $("resultados").addEventListener("error", e => { // capa que não carregou vira placeholder
     if (e.target.matches?.("img.capa")) { const d = document.createElement("div"); d.className = "capa"; e.target.replaceWith(d); }
@@ -1166,6 +1233,7 @@ if faltando:
   atualizarCabecalho();
   desenharResultados();
   definirStatus(iaPronta(lerCfg()) ? "Pronto para buscar." : "Conecte uma IA para começar.");
+  concluirLoginOpenRouter();
   </script>
 </body>
 </html>
