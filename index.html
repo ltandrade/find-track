@@ -347,7 +347,7 @@
   const urlSegura = u => (typeof u === "string" && /^https:\/\//i.test(u)) ? u : "#";
   const espera = ms => new Promise(r => setTimeout(r, ms));
   const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
-    .replace(/\(.*?\)|\[.*?\]/g, " ").replace(/\b(feat|ft|featuring|with|part)\b\.?.*$/, " ")
+    .replace(/\(.*?\)|\[.*?\]/g, " ").replace(/\s-\s.*$/, " ").replace(/\b(feat|ft|featuring|with|part)\b\.?.*$/, " ")
     .replace(/[^a-z0-9]+/g, " ").trim();
 
   let toastTimer;
@@ -456,7 +456,9 @@
   function confere(faixa, titulo, artista) {
     const t1 = norm(faixa.titulo), t2 = norm(titulo), a1 = norm(faixa.artista), a2 = norm(artista);
     if (!t1 || !t2 || !a1 || !a2) return false;
-    const tituloOk = t1 === t2 || t1.includes(t2) || t2.includes(t1);
+    // título igual, ou um contido no outro com tamanho parecido ("Saudade" não confirma "Chega de Saudade")
+    const [curto, longo] = t1.length <= t2.length ? [t1, t2] : [t2, t1];
+    const tituloOk = t1 === t2 || (longo.includes(curto) && curto.length / longo.length >= 0.6);
     const artistaOk = a1.includes(a2) || a2.includes(a1) || a1.split(" ").some(p => p.length > 2 && a2.split(" ").includes(p));
     return tituloOk && artistaOk;
   }
