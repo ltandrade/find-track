@@ -152,22 +152,7 @@
     .tile:hover { background: rgba(244, 242, 237, 0.12); }
     .tile[aria-pressed="true"] { background: var(--base-off-white); color: var(--base-preto); }
     .tile .label-s { opacity: 0.8; }
-    .entrar { display: flex; align-items: center; gap: var(--gutter); }
-    .entrar .texto-s { margin: 0; }
-    .painel .pf-pill:not(.pf-pill--contorno):hover { background: var(--base-off-white); color: var(--base-preto); border-color: var(--base-off-white); }
-    .ou { display: block; margin: var(--margem) 0 12px; opacity: 0.8; }
-    .seletor { margin-top: var(--gutter); }
-    .seletor .tag { border-color: var(--base-off-white); color: var(--base-off-white); padding: 6px 10px; }
-    .seletor .tag:hover { background: rgba(244, 242, 237, 0.12); }
-    .seletor .tag[aria-pressed="true"] { background: var(--base-off-white); color: var(--base-preto); }
-    .modelos { max-height: 250px; overflow-y: auto; border: 1px solid var(--base-off-white); margin-top: 12px; }
-    .modelo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; text-align: left; background: none; border: 0;
-      border-bottom: 1px solid rgba(244, 242, 237, 0.25); color: var(--base-off-white); padding: 10px 12px; }
-    .modelo:last-child { border-bottom: 0; }
-    .modelo:hover { background: rgba(244, 242, 237, 0.12); }
-    .modelo[aria-selected="true"] { background: var(--base-off-white); color: var(--base-preto); }
-    .modelo .label-s { flex-shrink: 0; }
-    .modelos > p { margin: 0; padding: 12px; }
+    .tile[data-estado="falhou"] .label-s { opacity: 1; text-decoration: underline; }
     .campo { margin-top: var(--gutter); }
     .campo label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
     .campo__linha { display: flex; gap: 12px; align-items: flex-end; }
@@ -183,8 +168,6 @@
     .teste__msg[data-tipo="erro"] { background: var(--acento-laranja); color: var(--base-preto); padding: 8px 10px; }
     .painel details { margin-top: var(--gutter); }
     .painel summary { cursor: pointer; }
-    .lembrar { display: flex; gap: 10px; align-items: flex-start; }
-    .lembrar input { margin-top: 2px; accent-color: var(--acento-lima); }
     .painel__rodape { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: var(--gutter); flex-wrap: wrap; }
     .painel__rodape > button:first-child { background: none; border: 0; color: var(--base-off-white); }
 
@@ -198,7 +181,7 @@
 
   <header class="wrap topo">
     <button class="conexao" id="btnConexao" type="button" aria-haspopup="dialog">
-      <span class="label-s conexao__estado" id="estadoIa" data-ok="0">IA: não conectada</span>
+      <span class="label-s conexao__estado" id="estadoIa" data-ok="1">IA: 3 serviços</span>
       <span class="label-s conexao__estado" id="estadoStream" data-ok="1">Spotify</span>
       <span class="link-m">Conexões</span>
     </button>
@@ -250,14 +233,14 @@
   <main class="wrap">
     <div class="erro" id="erro" role="alert" hidden>
       <p class="texto-m" id="erroTexto"></p>
-      <button class="pf-pill pf-pill--contorno-escuro label-m" id="erroAcao" type="button">Abrir conexões</button>
+      <button class="pf-pill pf-pill--contorno-escuro label-m" id="erroAcao" type="button">Ver serviços</button>
     </div>
     <div id="resultados"></div>
   </main>
 
   <footer>
     <div class="wrap">
-      <p class="texto-s">Suas chaves ficam só neste navegador. Resultados gerados por IA podem ter erros. Confirmada: faixa encontrada no catálogo.</p>
+      <p class="texto-s">As buscas vão para serviços públicos de IA (Pollinations e OVHcloud). Não digite dados pessoais. Resultados podem ter erros. Confirmada: faixa encontrada no catálogo.</p>
     </div>
   </footer>
 
@@ -269,49 +252,12 @@
         <span class="label-m">Conexões</span>
         <button class="link-m" id="btnFechar" type="button">Fechar</button>
       </div>
-      <h2 class="pf-titulo display-m" id="painelTitulo">Ligue sua <em>IA</em></h2>
+      <h2 class="pf-titulo display-m" id="painelTitulo">Serviços de <em>IA</em></h2>
 
       <section class="bloco">
-        <span class="label-m">01 / Inteligência artificial</span>
-        <div class="entrar">
-          <button class="pf-pill label-m" id="btnEntrarOr" type="button">Entrar com OpenRouter ↗</button>
-          <p class="texto-s" id="txtEntrar">Um clique, sem copiar chave. Inclui modelos gratuitos.</p>
-        </div>
-        <span class="label-s ou">Ou use sua chave</span>
-        <div class="tiles" id="tilesIa" role="group" aria-label="Provedor de IA"></div>
-
-        <div class="campo" id="campoUrl" hidden>
-          <label class="label-s" for="inpUrl"><span>Endereço do LM Studio</span></label>
-          <input type="url" id="inpUrl" placeholder="http://localhost:1234/v1" autocomplete="off" spellcheck="false" />
-        </div>
-
-        <div class="campo" id="campoChave">
-          <label class="label-s" for="inpChave">
-            <span id="rotChave">Chave de API</span>
-            <a class="link-m label-s" id="linkChave" href="#" target="_blank" rel="noopener noreferrer">Criar chave ↗</a>
-          </label>
-          <div class="campo__linha">
-            <input type="password" id="inpChave" placeholder="Cole a chave aqui" autocomplete="off" spellcheck="false" />
-            <button class="link-m label-s" id="btnVer" type="button" aria-pressed="false">Mostrar</button>
-          </div>
-        </div>
-
-        <div class="campo">
-          <label class="label-s" for="inpModelo"><span>Modelo</span><span>Opcional</span></label>
-          <input type="text" id="inpModelo" list="listaModelos" placeholder="Automático" autocomplete="off" spellcheck="false" />
-          <datalist id="listaModelos"></datalist>
-        </div>
-
-        <div class="seletor" id="seletorOr" hidden>
-          <div class="tags" id="filtroOr" role="group" aria-label="Filtrar modelos"></div>
-          <div class="modelos" id="listaOr" role="listbox" aria-label="Modelos do OpenRouter"></div>
-          <p class="texto-s" id="notaOr"></p>
-        </div>
-
-        <div class="teste">
-          <button class="pf-pill pf-pill--contorno label-m" id="btnTestar" type="button">Testar conexão</button>
-          <p class="texto-s teste__msg" id="msgIa" role="status" aria-live="polite"></p>
-        </div>
+        <span class="label-m">01 / IA pública, sem chave</span>
+        <div class="tiles" id="tilesIa" role="group" aria-label="Serviços de IA usados na busca"></div>
+        <p class="texto-s">Cada busca consulta os serviços marcados e junta as respostas. Faixas sugeridas por mais de um aparecem primeiro.</p>
       </section>
 
       <section class="bloco">
@@ -337,15 +283,8 @@
         </details>
       </section>
 
-      <section class="bloco">
-        <label class="lembrar texto-s">
-          <input type="checkbox" id="chkLembrar" />
-          <span>Lembrar chaves neste navegador. Desmarque em computador compartilhado.</span>
-        </label>
-      </section>
-
       <div class="painel__rodape">
-        <button class="link-m" id="btnDesconectar" type="button">Desconectar tudo</button>
+        <button class="link-m" id="btnDesconectar" type="button">Apagar credenciais do Spotify</button>
         <button class="pf-pill pf-pill--contorno label-m" id="btnConcluir" type="button">Concluir</button>
       </div>
     </div>
@@ -355,12 +294,14 @@
   "use strict";
 
   /* ═════════ Configuração ═════════ */
-  const PROVEDORES = {
-    gemini:     { nome: "Google Gemini", curto: "Gemini",     dica: "Chave AIza…",   chaveUrl: "https://aistudio.google.com/apikey",              detecta: k => /^AIza/.test(k),           reserva: "gemini-2.5-flash" },
-    openai:     { nome: "OpenAI",        curto: "OpenAI",     dica: "Chave sk-…",    chaveUrl: "https://platform.openai.com/api-keys",            detecta: k => /^sk-(?!ant-|or-)/.test(k), reserva: "gpt-4o-mini" },
-    anthropic:  { nome: "Anthropic Claude", curto: "Claude",  dica: "Chave sk-ant-…", chaveUrl: "https://console.anthropic.com/settings/keys",    detecta: k => /^sk-ant-/.test(k),        reserva: "claude-sonnet-4-20250514" },
-    openrouter: { nome: "OpenRouter",    curto: "OpenRouter", dica: "Chave sk-or-…", chaveUrl: "https://openrouter.ai/keys",                      detecta: k => /^sk-or-/.test(k),         reserva: "google/gemini-2.5-flash" },
-    lmstudio:   { nome: "LM Studio",     curto: "LM Studio",  dica: "Local, sem chave", chaveUrl: "https://lmstudio.ai/",                         detecta: () => false,                    reserva: "local-model", semChave: true }
+  // Serviços públicos de IA: sem chave, sem cadastro, chamados direto do navegador (formato OpenAI).
+  // Limites são por IP de quem visita: Pollinations ~1 pedido a cada 15 s; OVHcloud 2 por minuto por modelo.
+  const OVH = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions";
+  const SERVICOS = {
+    pollinations: { nome: "Pollinations", detalhe: "GPT rápido", url: "https://text.pollinations.ai/openai", modelo: "openai-fast", padrao: true },
+    ovh_gptoss:   { nome: "OVHcloud", detalhe: "gpt-oss 120B", url: OVH, modelo: "gpt-oss-120b", padrao: true },
+    ovh_llama:    { nome: "OVHcloud", detalhe: "Llama 3.3 70B", url: OVH, modelo: "Meta-Llama-3_3-70B-Instruct", padrao: true },
+    ovh_mistral:  { nome: "OVHcloud", detalhe: "Mistral Small 3.2", url: OVH, modelo: "Mistral-Small-3.2-24B-Instruct-2506", padrao: false }
   };
   const STREAMS = { spotify: "Spotify", youtube_music: "YouTube Music", apple_music: "Apple Music", deezer: "Deezer" };
   const STREAM_CURTO = { spotify: "Spotify", youtube_music: "YT Music", apple_music: "Apple", deezer: "Deezer" };
@@ -369,7 +310,6 @@
   const GENEROS = ["MPB", "Samba e pagode", "Sertanejo", "Forró", "Funk", "Rap e hip-hop", "Rock", "Pop", "Indie", "Reggae", "Eletrônica", "Jazz e blues", "Música latina"];
   const QTDS = [10, 20, 30];
   const SUGESTOES = ["gato", "chuva", "coração partido"];
-  const LM_URL_PADRAO = "http://localhost:1234/v1";
 
   /* ═════════ Armazenamento ═════════ */
   function caixa(nome) {
@@ -388,25 +328,17 @@
     del: k => LS.del("lupa_" + k),
     json: (k, d) => { try { const v = JSON.parse(LS.get("lupa_" + k)); return v ?? d; } catch { return d; } }
   };
-  const lembrar = () => pref.get("lembrar", "1") === "1";
-  // Segredos (chaves de API) vão para localStorage ou, se "lembrar" estiver desligado, sessionStorage.
-  const segredo = {
+  const segredo = { // credenciais opcionais do Spotify
     get: k => SS.get("lupa_" + k) || LS.get("lupa_" + k),
-    set: (k, v) => {
-      const [dentro, fora] = lembrar() ? [LS, SS] : [SS, LS];
-      fora.del("lupa_" + k);
-      v ? dentro.set("lupa_" + k, v) : dentro.del("lupa_" + k);
-    },
+    set: (k, v) => { SS.del("lupa_" + k); v ? LS.set("lupa_" + k, v) : LS.del("lupa_" + k); },
     del: k => { LS.del("lupa_" + k); SS.del("lupa_" + k); }
   };
-  const CHAVES_SEGREDO = [...Object.keys(PROVEDORES).map(p => "key_" + p), "sp_secret"];
 
-  (function migrar() { // versão anterior guardava uma chave única para todos os provedores
-    const antiga = LS.get("lupa_ai_key"), prov = pref.get("ai_provider", "gemini");
-    if (antiga && PROVEDORES[prov]) segredo.set("key_" + prov, antiga);
-    const modelo = LS.get("lupa_ai_model");
-    if (modelo && PROVEDORES[prov]) pref.set("model_" + prov, modelo);
-    LS.del("lupa_ai_key"); LS.del("lupa_ai_model");
+  (function limparVersaoAntiga() { // versões anteriores guardavam chaves de IA; elas não são mais usadas
+    const sobras = /^lupa_(ai_key|ai_model|ai_provider|key_|model_|auto_|ok_|fila_|lembrar|lmstudio_url|pkce)/;
+    for (const nome of ["localStorage", "sessionStorage"]) {
+      try { const st = window[nome]; Object.keys(st).filter(k => sobras.test(k)).forEach(k => st.removeItem(k)); } catch {}
+    }
   })();
 
   /* ═════════ Utilidades ═════════ */
@@ -459,124 +391,14 @@
     }
   }
 
-  function explicarErro(e, prov) {
-    const nome = PROVEDORES[prov]?.nome || "o serviço";
-    if (e instanceof ErroAmigavel) return e.message;
+  function motivoFalha(e) {
+    if (e instanceof ErroAmigavel) return "resposta inválida";
     const s = e?.status;
-    if (s === 0) return `${nome} demorou demais. Tente de novo ou troque de modelo.`;
-    if (s === -1) return prov === "lmstudio"
-      ? "LM Studio não respondeu. Inicie o servidor local, carregue um modelo e ative o CORS."
-      : `Sem resposta de ${nome}. Confira a internet ou bloqueadores do navegador.`;
-    if (s === 401 || s === 403 || (s === 400 && /api[ _]?key/i.test(e.message))) return `${nome} recusou a chave. Confira se está completa e ativa.`;
-    if (s === 402) return `Saldo insuficiente em ${nome} para este modelo. Adicione créditos ou escolha um gratuito.`;
-    if (s === 404) return `Modelo não encontrado em ${nome}. Use o automático.`;
-    if (s === 429) return `Limite de uso de ${nome} atingido. Tente mais tarde.`;
-    if (s >= 500) return `${nome} está instável (erro ${s}). Tente de novo.`;
-    return e?.message ? `${nome}: ${e.message}` : `Erro inesperado em ${nome}.`;
-  }
-
-  /* ═════════ Provedores de IA ═════════ */
-  function cabecalhosIa(prov, chave) {
-    const h = { "Content-Type": "application/json" };
-    if (prov === "gemini") h["x-goog-api-key"] = chave; // no cabeçalho, não na URL
-    else if (prov === "anthropic") Object.assign(h, { "x-api-key": chave, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" });
-    else if (chave) h["Authorization"] = `Bearer ${chave}`;
-    if (prov === "openrouter") { h["HTTP-Referer"] = /^https?:/.test(location.origin) ? location.origin : "https://localhost"; h["X-Title"] = "Track Finder"; }
-    return h;
-  }
-  function baseLm(url) {
-    const b = (url || LM_URL_PADRAO).trim().replace(/\/+$/, "");
-    return /\/v1$/.test(b) ? b : b + "/v1";
-  }
-
-  async function listarModelos(cfg, signal) {
-    const h = cabecalhosIa(cfg.prov, cfg.chave);
-    const op = { headers: h }, lim = { timeout: 15000, signal };
-    if (cfg.prov === "gemini") {
-      const d = await http("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", op, lim);
-      return (d?.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => ({ id: String(m.name).replace(/^models\//, "") }));
-    }
-    if (cfg.prov === "openai") {
-      const d = await http("https://api.openai.com/v1/models", op, lim);
-      return (d?.data || []).map(m => ({ id: m.id, criado: m.created || 0 }));
-    }
-    if (cfg.prov === "anthropic") {
-      const d = await http("https://api.anthropic.com/v1/models?limit=100", op, lim);
-      return (d?.data || []).map(m => ({ id: m.id, criado: Date.parse(m.created_at) || 0 }));
-    }
-    if (cfg.prov === "openrouter") {
-      // a lista de modelos é pública; a chave é validada à parte
-      let gratis = false;
-      try { gratis = (await http("https://openrouter.ai/api/v1/key", op, lim))?.data?.is_free_tier === true; }
-      catch (e) { if (e.status !== 404) throw e; }
-      const d = await http("https://openrouter.ai/api/v1/models", {}, lim);
-      const zero = v => Number(v) === 0;
-      const lista = (d?.data || []).filter(m => !/:batch$/.test(m.id)).map(m => ({
-        id: m.id, nome: String(m.name || m.id), criado: m.created || 0,
-        aberto: Boolean(m.is_open_weight || m.hugging_face_id),
-        gratis: zero(m.pricing?.prompt) && zero(m.pricing?.completion),
-        preco: Number(m.pricing?.prompt) * 1e6 || 0 // US$ por milhão de tokens de entrada
-      }));
-      lista.gratis = gratis; // conta sem créditos comprados: só modelos gratuitos funcionam
-      return lista;
-    }
-    const d = await http(baseLm(cfg.lmUrl) + "/models", op, { timeout: 6000, signal });
-    return (d?.data || []).map(m => ({ id: m.id }));
-  }
-
-  function escolherModelo(prov, modelos) {
-    const ids = modelos.map(m => m.id), reserva = PROVEDORES[prov].reserva;
-    if (!ids.length) return reserva;
-    const porData = lista => [...lista].sort((a, b) => (b.criado || 0) - (a.criado || 0));
-    if (prov === "gemini") {
-      const v = id => parseFloat((id.match(/^gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
-      const estaveis = ids.filter(id => /^gemini-[\d.]+-flash$/.test(id)).sort((a, b) => v(b) - v(a));
-      return estaveis[0] || (ids.includes(reserva) ? reserva : ids[0]);
-    }
-    if (prov === "openai") {
-      const mini = porData(modelos.filter(m => /^gpt-[\w.]+-mini$/.test(m.id)));
-      return mini[0]?.id || (ids.includes(reserva) ? reserva : (porData(modelos.filter(m => /^gpt-/.test(m.id)))[0]?.id || ids[0]));
-    }
-    if (prov === "anthropic") {
-      const ord = porData(modelos);
-      return (ord.find(m => /sonnet/.test(m.id)) || ord[0]).id;
-    }
-    if (prov === "openrouter") {
-      if (modelos.gratis) { const fila = filaGratis(modelos); if (fila.length) return fila[0]; }
-      return ids.includes(reserva) ? reserva : (ids.find(id => /gemini.*flash/.test(id)) || "openrouter/auto");
-    }
-    return ids[0];
-  }
-
-  // Modelos gratuitos em ordem de preferência: os maiores primeiro. O roteador "openrouter/free" fica de fora
-  // porque sorteia modelos muito pequenos, que respondem vazio ou travam.
-  function filaGratis(modelos) {
-    const tam = id => { const m = id.match(/(\d+(?:\.\d+)?)b(?![a-z])/); return m ? parseFloat(m[1]) : null; };
-    const nota = m => { const t = tam(m.id); return t === null ? 15 : t; };
-    return modelos.filter(m => m.gratis && m.id !== "openrouter/free" && !/toolcall|nano|lightning/.test(m.id))
-      .sort((a, b) => nota(b) - nota(a) || b.criado - a.criado).map(m => m.id);
-  }
-  let modelosOr = null; // última lista carregada do OpenRouter (para o seletor do painel)
-  function guardarModelos(prov, modelos) {
-    const auto = escolherModelo(prov, modelos);
-    pref.set("auto_" + prov, auto);
-    if (prov === "openrouter") {
-      modelosOr = modelos;
-      pref.set("fila_openrouter", JSON.stringify(modelos.gratis ? filaGratis(modelos).slice(0, 4) : []));
-    }
-    return auto;
-  }
-
-  async function resolverModelo(cfg, signal) {
-    if (cfg.modelo) return cfg.modelo;
-    const salvo = pref.get("auto_" + cfg.prov);
-    if (salvo && salvo !== "openrouter/free") return salvo; // versão anterior usava o roteador gratuito, pouco confiável
-    try {
-      return guardarModelos(cfg.prov, await listarModelos(cfg, signal));
-    } catch (e) {
-      if (e?.name === "AbortError") throw e;
-      return PROVEDORES[cfg.prov].reserva;
-    }
+    if (s === 0) return "demorou demais";
+    if (s === -1) return "sem resposta";
+    if (s === 429) return "limite de uso";
+    if (s >= 500) return "instável";
+    return s ? `erro ${s}` : "falhou";
   }
 
   function extrairLista(bruto) {
@@ -592,56 +414,17 @@
       const itens = (limpo.match(/\{[^{}]*\}/g) || []).map(tenta).filter(o => o && o.titulo && o.artista);
       if (itens.length) v = itens;
     }
-    if (!Array.isArray(v)) throw new ErroAmigavel("Resposta da IA fora do formato. Tente de novo ou troque de modelo.");
+    if (!Array.isArray(v)) throw new ErroAmigavel("Resposta da IA fora do formato.");
     return v;
   }
 
-  async function perguntarIa(prompt, cfg, signal) {
-    const modelo = await resolverModelo(cfg, signal);
-    const h = cabecalhosIa(cfg.prov, cfg.chave);
-    const post = (url, corpo, timeout = 120000) => http(url, { method: "POST", headers: h, body: JSON.stringify(corpo) }, { timeout, signal });
-
-    if (cfg.prov === "gemini") {
-      const d = await post(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`, {
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.5, maxOutputTokens: 8192, responseMimeType: "application/json" }
-      });
-      const texto = (d?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join("\n");
-      if (!texto) throw new ErroAmigavel("O Gemini não respondeu. Tente outro termo.");
-      return extrairLista(texto);
-    }
-    if (cfg.prov === "anthropic") {
-      const d = await post("https://api.anthropic.com/v1/messages", { model: modelo, max_tokens: 4096, messages: [{ role: "user", content: prompt }] });
-      return extrairLista((d?.content || []).filter(c => c.type === "text").map(c => c.text).join("\n"));
-    }
-    const url = cfg.prov === "openai" ? "https://api.openai.com/v1/chat/completions"
-      : cfg.prov === "openrouter" ? "https://openrouter.ai/api/v1/chat/completions"
-      : baseLm(cfg.lmUrl) + "/chat/completions";
-    const chamar = async (m, timeout) => {
-      const corpo = { model: m, messages: [{ role: "user", content: prompt }] };
-      if (cfg.prov === "openai") corpo.response_format = { type: "json_object" };
-      else corpo.temperature = 0.5;
-      // sem este teto o OpenRouter reserva a saída máxima do modelo e recusa (402) contas com pouco saldo
-      // e o raciocínio longo de alguns modelos consome o teto antes de a lista terminar
-      if (cfg.prov === "openrouter") { corpo.max_tokens = 4096; corpo.reasoning = { effort: "low", exclude: true }; }
-      const d = await post(url, corpo, timeout);
-      return extrairLista(d?.choices?.[0]?.message?.content);
-    };
-    // conta OpenRouter gratuita no automático: se um modelo gratuito estiver lotado ou mudo, tenta o próximo
-    const fila = (cfg.prov === "openrouter" && !cfg.modelo) ? pref.json("fila_openrouter", []) : [];
-    if (fila.length < 2) return chamar(modelo, cfg.prov === "lmstudio" ? 300000 : 120000);
-    let ultimo;
-    for (const [i, m] of fila.slice(0, 3).entries()) {
-      if (i) definirStatus(`Modelo gratuito ocupado ✦ tentando ${m.split("/").pop()}…`);
-      try { return await chamar(m, 70000); }
-      catch (e) {
-        if (e?.name === "AbortError") throw e;
-        const tentaOutro = e instanceof ErroAmigavel || [0, 404, 408, 429].includes(e.status) || e.status >= 500;
-        if (!tentaOutro) throw e;
-        ultimo = e;
-      }
-    }
-    throw ultimo instanceof ErroAmigavel ? ultimo : new ErroAmigavel("Modelos gratuitos lotados. Tente de novo ou escolha outro em Conexões.");
+  async function perguntarServico(id, prompt, signal) {
+    const sv = SERVICOS[id];
+    const d = await http(sv.url, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: sv.modelo, temperature: 0.5, max_tokens: 4096, messages: [{ role: "user", content: prompt }] })
+    }, { timeout: 60000, signal });
+    return extrairLista(d?.choices?.[0]?.message?.content);
   }
 
   /* ═════════ Catálogo / streaming ═════════ */
@@ -740,20 +523,15 @@
   if (!estado.idiomas.size) IDIOMAS.forEach(i => estado.idiomas.add(i));
 
   function lerCfg() {
-    const prov = PROVEDORES[pref.get("ai_provider")] ? pref.get("ai_provider") : "gemini";
     const stream = STREAMS[pref.get("stream_provider")] ? pref.get("stream_provider") : "spotify";
-    return {
-      prov, stream,
-      chave: segredo.get("key_" + prov).trim(),
-      modelo: pref.get("model_" + prov).trim(),
-      lmUrl: pref.get("lmstudio_url", LM_URL_PADRAO),
-      spId: pref.get("sp_id").trim(),
-      spSecret: segredo.get("sp_secret").trim()
-    };
+    return { stream, spId: pref.get("sp_id").trim(), spSecret: segredo.get("sp_secret").trim() };
   }
-  // o login em um clique precisa de endereço https (ou localhost); não funciona abrindo o arquivo direto
-  const PODE_OAUTH = window.isSecureContext && /^https?:$/.test(location.protocol) && Boolean(window.crypto?.subtle);
-  const iaPronta = cfg => PROVEDORES[cfg.prov].semChave ? pref.get("ok_" + cfg.prov) === "1" : Boolean(cfg.chave);
+  const servicosAtivos = () => {
+    const salvo = pref.json("servicos", null);
+    const ids = Array.isArray(salvo) ? salvo.filter(id => SERVICOS[id]) : [];
+    return ids.length ? ids : Object.keys(SERVICOS).filter(id => SERVICOS[id].padrao);
+  };
+  const ultimoEstado = {}; // id do serviço -> "ok" | motivo da falha, na última busca
 
   /* ═════════ Filtros ═════════ */
   function botaoTag(texto, ativo, aoClicar) {
@@ -819,11 +597,9 @@
 
   /* ═════════ Cabeçalho / status ═════════ */
   function atualizarCabecalho() {
-    const cfg = lerCfg(), pronta = iaPronta(cfg);
-    const ia = $("estadoIa");
-    ia.textContent = pronta ? `IA: ${PROVEDORES[cfg.prov].curto}` : "IA: não conectada";
-    ia.dataset.ok = pronta ? "1" : "0";
-    $("estadoStream").textContent = STREAMS[cfg.stream];
+    const n = servicosAtivos().length;
+    $("estadoIa").textContent = `IA: ${n} ${n === 1 ? "serviço" : "serviços"}`;
+    $("estadoStream").textContent = STREAMS[lerCfg().stream];
   }
   const definirStatus = t => { $("status").textContent = t; };
   function mostrarErro(texto, comAcao = true) {
@@ -854,6 +630,7 @@
           ${t.figura ? `<div class="pf-meta"><span class="label-s">Figura</span><span class="label-m">${esc(t.figura)}</span></div>` : ""}
           ${t.idioma ? `<div class="pf-meta"><span class="label-s">Idioma</span><span class="label-m">${esc(t.idioma)}</span></div>` : ""}
           <div class="pf-meta"><span class="label-s">Catálogo</span><span class="label-m">${ROTULO_STATUS[t.status]}</span></div>
+          ${t.fontes?.length ? `<div class="pf-meta"><span class="label-s">${t.fontes.length > 1 ? `Sugerida por ${t.fontes.length}` : "Sugerida por"}</span><span class="label-s">${esc(t.fontes.map(f => `${SERVICOS[f].nome} ${SERVICOS[f].detalhe}`).join(" ✦ "))}</span></div>` : ""}
           <div class="links">
             <a class="link-m" href="${esc(urlSegura(t.url))}" target="_blank" rel="noopener noreferrer">Ouvir no ${esc(STREAMS[cfg.stream])} ↗</a>
             <div class="outros">${outros}</div>
@@ -938,28 +715,66 @@ Responda APENAS com JSON, neste formato exato:
     $("resultados").setAttribute("aria-busy", String(ligado));
   }
 
+  // Junta as respostas dos serviços: sem repetidas, e na frente as faixas sugeridas por mais de um serviço.
+  function juntarRespostas(porServico) {
+    const mapa = new Map();
+    const maior = Math.max(0, ...porServico.map(r => r.faixas.length));
+    for (let i = 0; i < maior; i++) { // intercala, para nenhum serviço dominar a lista
+      for (const { id, faixas } of porServico) {
+        const f = faixas[i]; if (!f) continue;
+        // mesma faixa = mesmo título e artista compatível ("Jorge Ben" e "Jorge Ben Jor")
+        const t = norm(f.titulo), a = norm(f.artista);
+        const ja = (mapa.get(t) || []).find(x => { const b = norm(x.artista); return a.includes(b) || b.includes(a) || a.split(" ").some(p => p.length > 2 && b.split(" ").includes(p)); });
+        if (ja) { if (!ja.fontes.includes(id)) ja.fontes.push(id); }
+        else mapa.set(t, [...(mapa.get(t) || []), { ...f, fontes: [id] }]);
+      }
+    }
+    return [...mapa.values()].flat().map((f, ordem) => ({ f, ordem }))
+      .sort((a, b) => b.f.fontes.length - a.f.fontes.length || a.ordem - b.ordem).map(x => x.f);
+  }
+
   async function buscar() {
     if (estado.buscando) { estado.buscando.abort(); return; } // segundo clique = cancelar
     const campo = $("campoBusca"), termo = campo.value.trim();
     if (!termo) { campo.focus(); return; }
-    const cfg = lerCfg();
-    if (!iaPronta(cfg)) { abrirPainel("ia"); toast("Conecte uma IA para buscar"); return; }
+    const cfg = lerCfg(), ativos = servicosAtivos(), qtd = estado.qtd;
 
     const ctrl = new AbortController();
     estado.buscando = ctrl;
     estado.termo = termo;
+    estado.resultados = [];
     $("erro").hidden = true;
     modoBuscando(true);
-    definirStatus(`Perguntando ao ${PROVEDORES[cfg.prov].curto} sobre “${termo}”…`);
+    definirStatus(`Consultando ${ativos.length} ${ativos.length === 1 ? "serviço" : "serviços"} de IA…`);
     $("btnCopiar").hidden = $("btnScript").hidden = true;
     $("resultados").innerHTML = htmlEsqueleto(4);
 
     try {
-      const faixas = limparFaixas(await perguntarIa(montarPrompt(termo), cfg, ctrl.signal));
-      if (!faixas.length) throw new ErroAmigavel("Nenhuma música encontrada. Tente outro termo ou menos filtros.");
-      pref.set("ok_" + cfg.prov, "1");
+      const prompt = montarPrompt(termo);
+      let prontos = 0;
+      const respostas = await Promise.all(ativos.map(async id => {
+        try {
+          const faixas = limparFaixas(await perguntarServico(id, prompt, ctrl.signal));
+          ultimoEstado[id] = faixas.length ? "ok" : "sem resultados";
+          return { id, faixas };
+        } catch (e) {
+          if (e?.name === "AbortError") throw e;
+          ultimoEstado[id] = motivoFalha(e);
+          return { id, faixas: [] };
+        } finally {
+          prontos++;
+          if (estado.buscando === ctrl && prontos < ativos.length) definirStatus(`Consultando serviços de IA ✦ ${prontos}/${ativos.length} responderam`);
+        }
+      }));
 
-      // mostra tudo já, e vai confirmando no catálogo
+      const boas = respostas.filter(r => r.faixas.length);
+      if (!boas.length) {
+        const todosFalharam = ativos.every(id => ultimoEstado[id] !== "sem resultados");
+        throw new ErroAmigavel(todosFalharam ? "Nenhum serviço de IA respondeu. Tente de novo em instantes." : "Nenhuma música encontrada. Tente outro termo ou menos filtros.");
+      }
+      // confere um pouco mais do que o pedido, porque parte das sugestões não existe no catálogo
+      const faixas = juntarRespostas(boas).slice(0, Math.ceil(qtd * 1.5));
+
       estado.resultados = faixas.map(f => ({ ...f, links: linksBusca(`${f.artista} ${f.titulo}`), status: "pendente", capa: "" }));
       estado.resultados.forEach(t => { t.url = t.links[cfg.stream]; });
       desenharResultados();
@@ -979,14 +794,21 @@ Responda APENAS com JSON, neste formato exato:
         }
       };
       await Promise.all([trabalhador(), trabalhador(), trabalhador()]);
+
+      // fecha na quantidade pedida, dando preferência às confirmadas
+      const ordem = new Map(estado.resultados.map((t, i) => [t, i]));
+      estado.resultados = [...estado.resultados.filter(t => t.status === "ok"), ...estado.resultados.filter(t => t.status !== "ok")]
+        .slice(0, qtd).sort((a, b) => ordem.get(a) - ordem.get(b));
       guardarRecente(termo);
+      const falhas = ativos.filter(id => ultimoEstado[id] !== "ok");
+      if (falhas.length) toast(`${falhas.length} ${falhas.length === 1 ? "serviço não respondeu" : "serviços não responderam"}`);
     } catch (e) {
       if (e?.name === "AbortError") {
         estado.resultados = estado.resultados.map(t => t.status === "pendente" ? { ...t, status: "erro" } : t);
         definirStatus("Busca cancelada.");
       } else {
         estado.resultados = [];
-        mostrarErro(explicarErro(e, cfg.prov), !(e instanceof ErroAmigavel));
+        mostrarErro(e instanceof ErroAmigavel ? e.message : "Algo deu errado na busca. Tente de novo.", !(e instanceof ErroAmigavel) ? false : /serviço/.test(e.message));
         definirStatus("Não deu certo desta vez.");
       }
     } finally {
@@ -1066,18 +888,22 @@ if faltando:
 
   /* ═════════ Painel de conexões ═════════ */
   const painel = $("painel");
-  let testeCtrl = null;
-
   function msg(id, texto, tipo = "") { const el = $(id); el.textContent = texto; el.dataset.tipo = tipo; }
 
   function desenharPainel() {
-    const cfg = lerCfg(), p = PROVEDORES[cfg.prov];
-    $("tilesIa").replaceChildren(...Object.entries(PROVEDORES).map(([id, pr]) => {
+    const cfg = lerCfg(), ativos = servicosAtivos();
+    $("tilesIa").replaceChildren(...Object.entries(SERVICOS).map(([id, sv]) => {
+      const ligado = ativos.includes(id), ult = ultimoEstado[id];
       const b = document.createElement("button");
-      b.type = "button"; b.className = "tile"; b.setAttribute("aria-pressed", String(id === cfg.prov));
-      const temChave = pr.semChave ? pref.get("ok_" + id) === "1" : Boolean(segredo.get("key_" + id));
-      b.innerHTML = `<span class="label-m">${esc(pr.nome)}</span><span class="label-s">${temChave ? "Conectada ✓" : esc(pr.dica)}</span>`;
-      b.addEventListener("click", () => { pref.set("ai_provider", id); msg("msgIa", ""); desenharPainel(); atualizarCabecalho(); if (pr.semChave) testarIa(); else $("inpChave").focus(); });
+      b.type = "button"; b.className = "tile"; b.setAttribute("aria-pressed", String(ligado));
+      if (ult && ult !== "ok") b.dataset.estado = "falhou";
+      b.innerHTML = `<span class="label-m">${esc(sv.nome)}</span><span class="label-s">${esc(sv.detalhe)}${ult ? ` ✦ ${esc(ult === "ok" ? "ok" : ult)}` : ""}</span>`;
+      b.addEventListener("click", () => {
+        const novo = ligado ? ativos.filter(x => x !== id) : [...ativos, id];
+        if (!novo.length) return toast("Mantenha ao menos um serviço");
+        pref.set("servicos", JSON.stringify(novo));
+        desenharPainel(); atualizarCabecalho();
+      });
       return b;
     }));
     $("tilesStream").replaceChildren(...Object.entries(STREAMS).map(([id, nome]) => {
@@ -1087,114 +913,17 @@ if faltando:
       b.addEventListener("click", () => { pref.set("stream_provider", id); desenharPainel(); atualizarCabecalho(); estado.resultados.forEach(t => { t.url = t.links[id]; }); desenharResultados(); });
       return b;
     }));
-
-    $("campoUrl").hidden = cfg.prov !== "lmstudio";
-    $("campoChave").hidden = cfg.prov === "lmstudio";
-    $("inpUrl").value = cfg.lmUrl;
-    $("rotChave").textContent = `Chave ${p.nome}`;
-    $("linkChave").href = p.chaveUrl;
-    if (document.activeElement !== $("inpChave")) $("inpChave").value = cfg.chave;
-    $("inpModelo").value = cfg.modelo;
-    const auto = pref.get("auto_" + cfg.prov);
-    $("inpModelo").placeholder = auto ? `Automático (${auto})` : "Automático";
     $("spotifyAvancado").hidden = cfg.stream !== "spotify";
     $("inpSpId").value = cfg.spId;
     $("inpSpSecret").value = cfg.spSecret;
-    $("chkLembrar").checked = lembrar();
-    desenharSeletor();
-  }
-
-  const FILTROS_OR = {
-    claude: ["Claude", m => /^anthropic\//.test(m.id)],
-    abertos_gratis: ["Open source grátis", m => m.aberto && m.gratis],
-    abertos: ["Open source", m => m.aberto],
-    todos: ["Todos", () => true]
-  };
-  let filtroOr = null;
-
-  function desenharSeletor() {
-    const cfg = lerCfg(), caixaS = $("seletorOr");
-    caixaS.hidden = !(cfg.prov === "openrouter" && modelosOr);
-    if (caixaS.hidden) return;
-    filtroOr = filtroOr || (modelosOr.gratis ? "abertos_gratis" : "claude");
-    $("filtroOr").replaceChildren(...Object.entries(FILTROS_OR).map(([id, [rotulo, teste]]) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "tag label-s"; b.setAttribute("aria-pressed", String(id === filtroOr));
-      b.textContent = `${rotulo} (${modelosOr.filter(teste).length})`;
-      b.addEventListener("click", () => { filtroOr = id; desenharSeletor(); });
-      return b;
-    }));
-    const busca = norm($("inpModelo").value === cfg.modelo ? "" : $("inpModelo").value);
-    const lista = modelosOr.filter(FILTROS_OR[filtroOr][1]).filter(m => !busca || norm(m.id + " " + m.nome).includes(busca))
-      .sort((a, b) => b.criado - a.criado);
-    const linha = (id, nome, etiqueta) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "modelo"; b.setAttribute("role", "option"); b.setAttribute("aria-selected", String(id === cfg.modelo));
-      b.innerHTML = `<span class="texto-s">${esc(nome)}</span><span class="label-s">${esc(etiqueta)}</span>`;
-      b.addEventListener("click", () => {
-        id ? pref.set("model_openrouter", id) : pref.del("model_openrouter");
-        $("inpModelo").value = id; desenharSeletor();
-      });
-      return b;
-    };
-    const auto = pref.get("auto_openrouter");
-    const nos = [linha("", `Automático${auto ? ": " + auto : ""}`, "Padrão"),
-      ...lista.map(m => linha(m.id, m.nome, m.gratis ? "Grátis" : `US$ ${m.preco < 0.1 ? m.preco.toFixed(3) : m.preco.toFixed(2)}/M`))];
-    if (!lista.length) { const p = document.createElement("p"); p.className = "texto-s"; p.textContent = "Nenhum modelo com esse filtro."; nos.push(p); }
-    $("listaOr").replaceChildren(...nos);
-    const escolhido = modelosOr.find(m => m.id === cfg.modelo);
-    $("notaOr").textContent = modelosOr.gratis && escolhido && !escolhido.gratis
-      ? "Modelo pago e conta sem créditos: a busca vai falhar. Adicione créditos no OpenRouter ou escolha um gratuito."
-      : modelosOr.gratis ? "Conta sem créditos: só os modelos Grátis funcionam."
-      : "Preço em dólares por milhão de tokens de entrada.";
   }
 
   function abrirPainel(foco) {
     desenharPainel();
     if (!painel.open) painel.showModal();
-    const cfg = lerCfg();
-    if (cfg.prov === "openrouter" && cfg.chave && !modelosOr) testarIa(); // carrega a lista de modelos
     if (foco === "stream") $("tilesStream").querySelector('[aria-pressed="true"]')?.focus();
-    else if (!PROVEDORES[cfg.prov].semChave && !cfg.chave) $("inpChave").focus();
   }
-  function fecharPainel() { testeCtrl?.abort(); painel.close(); }
-
-  async function testarIa() {
-    const cfg = lerCfg(), p = PROVEDORES[cfg.prov];
-    if (!p.semChave && !cfg.chave) { msg("msgIa", "Cole a chave para testar.", "erro"); $("inpChave").focus(); return; }
-    testeCtrl?.abort();
-    const ctrl = testeCtrl = new AbortController();
-    msg("msgIa", `Falando com ${p.nome}…`);
-    try {
-      const modelos = await listarModelos(cfg, ctrl.signal);
-      const auto = guardarModelos(cfg.prov, modelos);
-      pref.set("ok_" + cfg.prov, "1");
-      $("listaModelos").replaceChildren(...modelos.slice(0, 300).map(m => Object.assign(document.createElement("option"), { value: m.id })));
-      if (cfg.prov === "lmstudio" && !modelos.length) msg("msgIa", "Servidor encontrado, sem modelo carregado.", "erro");
-      else msg("msgIa", `Conectado ✓ ${modelos.length} modelos. Usando ${cfg.modelo || auto}.`, "ok");
-    } catch (e) {
-      if (e?.name === "AbortError") return;
-      pref.del("ok_" + cfg.prov);
-      msg("msgIa", explicarErro(e, cfg.prov), "erro");
-    } finally {
-      if (testeCtrl === ctrl) testeCtrl = null;
-      desenharPainel(); atualizarCabecalho();
-      if (!estado.resultados.length) desenharResultados();
-    }
-  }
-
-  function aoMudarChave(autoTestar) {
-    const valor = $("inpChave").value.trim();
-    let prov = lerCfg().prov;
-    if (valor === lerCfg().chave) return; // nada mudou (ex.: blur logo após colar)
-    const detectado = Object.keys(PROVEDORES).find(id => PROVEDORES[id].detecta(valor));
-    if (detectado && detectado !== prov) { prov = detectado; pref.set("ai_provider", prov); toast(`Chave reconhecida: ${PROVEDORES[prov].nome}`); }
-    segredo.set("key_" + prov, valor);
-    pref.del("ok_" + prov); pref.del("auto_" + prov);
-    if (prov === "openrouter") { modelosOr = null; pref.del("fila_openrouter"); }
-    desenharPainel(); atualizarCabecalho();
-    if (autoTestar && valor) testarIa();
-  }
+  function fecharPainel() { painel.close(); }
 
   async function testarSpotify() {
     const cfg = lerCfg();
@@ -1205,48 +934,6 @@ if faltando:
     catch (e) { msg("msgSp", e.status === 400 || e.status === 401 ? "Spotify recusou as credenciais." : "Spotify não respondeu.", "erro"); }
   }
 
-  /* ═════════ Login em um clique: OpenRouter (OAuth PKCE, sem client secret) ═════════ */
-  const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-
-  async function entrarOpenRouter() {
-    if (!PODE_OAUTH) return;
-    const verificador = b64url(crypto.getRandomValues(new Uint8Array(32)));
-    const desafio = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verificador)));
-    SS.set("lupa_pkce", verificador); // fica só nesta aba, até a volta
-    const volta = location.origin + location.pathname;
-    location.assign(`https://openrouter.ai/auth?callback_url=${encodeURIComponent(volta)}&code_challenge=${desafio}&code_challenge_method=S256`);
-  }
-
-  async function concluirLoginOpenRouter() {
-    const params = new URLSearchParams(location.search), codigo = params.get("code");
-    if (!codigo) return;
-    params.delete("code"); // tira o código da barra de endereço e do histórico
-    history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : "") + location.hash);
-    const verificador = SS.get("lupa_pkce");
-    SS.del("lupa_pkce");
-    if (!verificador) return; // código que não veio de um login iniciado aqui
-    definirStatus("Concluindo o login no OpenRouter…");
-    try {
-      const d = await http("https://openrouter.ai/api/v1/auth/keys", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: codigo, code_verifier: verificador, code_challenge_method: "S256" })
-      }, { timeout: 20000 });
-      if (!d?.key) throw new ErroHttp(500);
-      pref.set("ai_provider", "openrouter");
-      segredo.set("key_openrouter", d.key);
-      pref.set("ok_openrouter", "1"); pref.del("auto_openrouter");
-      atualizarCabecalho(); desenharResultados();
-      toast("OpenRouter conectado");
-      definirStatus("Pronto para buscar.");
-      $("campoBusca").focus();
-      pref.del("fila_openrouter");
-      resolverModelo(lerCfg()).catch(() => {}); // já deixa o modelo escolhido
-    } catch {
-      definirStatus("Login não concluído.");
-      mostrarErro("Login no OpenRouter não concluído. Tente de novo ou use uma chave.");
-    }
-  }
-
   /* ═════════ Eventos ═════════ */
   $("formBusca").addEventListener("submit", e => { e.preventDefault(); buscar(); });
   $("btnConexao").addEventListener("click", () => abrirPainel("ia"));
@@ -1254,12 +941,6 @@ if faltando:
   $("soConfirmadas").addEventListener("click", () => alternarConfirmadas());
   $("btnCopiar").addEventListener("click", copiarLista);
   $("btnScript").addEventListener("click", baixarScript);
-  $("btnEntrarOr").addEventListener("click", entrarOpenRouter);
-  if (!PODE_OAUTH) {
-    $("btnEntrarOr").hidden = true;
-    $("txtEntrar").textContent = "Login em um clique só no site publicado. Aqui, use uma chave.";
-  }
-
   $("resultados").addEventListener("error", e => { // capa que não carregou vira placeholder
     if (e.target.matches?.("img.capa")) { const d = document.createElement("div"); d.className = "capa"; e.target.replaceWith(d); }
   }, true);
@@ -1269,48 +950,16 @@ if faltando:
   painel.addEventListener("click", e => { if (e.target === painel) fecharPainel(); }); // clique fora
   painel.addEventListener("close", () => { atualizarCabecalho(); if (!estado.resultados.length) desenharResultados(); $("campoBusca").focus(); });
 
-  $("inpChave").addEventListener("paste", () => setTimeout(() => aoMudarChave(true), 0));
-  $("inpChave").addEventListener("change", () => aoMudarChave(true));
-  $("inpChave").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); aoMudarChave(true); } });
-  $("btnVer").addEventListener("click", () => {
-    const inp = $("inpChave"), mostrar = inp.type === "password";
-    inp.type = mostrar ? "text" : "password";
-    $("btnVer").textContent = mostrar ? "Ocultar" : "Mostrar";
-    $("btnVer").setAttribute("aria-pressed", String(mostrar));
-  });
-  $("inpModelo").addEventListener("input", desenharSeletor); // digitar filtra a lista do OpenRouter
-  $("inpModelo").addEventListener("change", () => { const p = lerCfg().prov; const v = $("inpModelo").value.trim(); v ? pref.set("model_" + p, v) : pref.del("model_" + p); desenharSeletor(); });
-  $("inpUrl").addEventListener("change", () => {
-    const v = $("inpUrl").value.trim();
-    if (v && !/^https?:\/\//i.test(v)) { msg("msgIa", "O endereço precisa começar com http:// ou https://", "erro"); return; }
-    v ? pref.set("lmstudio_url", v) : pref.del("lmstudio_url");
-    pref.del("ok_lmstudio"); pref.del("auto_lmstudio");
-    testarIa();
-  });
-  $("btnTestar").addEventListener("click", () => {
-    if (!$("campoChave").hidden && $("inpChave").value.trim() !== lerCfg().chave) aoMudarChave(false);
-    testarIa();
-  });
   $("inpSpId").addEventListener("change", () => { pref.set("sp_id", $("inpSpId").value.trim()); spToken = null; });
   $("inpSpSecret").addEventListener("change", () => { segredo.set("sp_secret", $("inpSpSecret").value.trim()); spToken = null; });
   $("btnTestarSp").addEventListener("click", () => {
     pref.set("sp_id", $("inpSpId").value.trim()); segredo.set("sp_secret", $("inpSpSecret").value.trim());
     testarSpotify();
   });
-  $("chkLembrar").addEventListener("change", () => {
-    const valores = CHAVES_SEGREDO.map(k => [k, segredo.get(k)]);
-    pref.set("lembrar", $("chkLembrar").checked ? "1" : "0");
-    valores.forEach(([k, v]) => segredo.set(k, v)); // move as chaves entre localStorage e sessionStorage
-  });
   $("btnDesconectar").addEventListener("click", () => {
-    CHAVES_SEGREDO.forEach(k => segredo.del(k));
-    Object.keys(PROVEDORES).forEach(p => ["model_", "ok_", "auto_"].forEach(pre => pref.del(pre + p)));
-    ["sp_id", "lmstudio_url", "fila_openrouter"].forEach(k => pref.del(k));
-    modelosOr = null;
-    spToken = null;
-    $("inpChave").value = "";
-    msg("msgIa", "Chaves apagadas."); msg("msgSp", "");
-    desenharPainel(); atualizarCabecalho();
+    pref.del("sp_id"); segredo.del("sp_secret"); spToken = null;
+    msg("msgSp", "Credenciais apagadas.");
+    desenharPainel();
   });
 
   document.addEventListener("keydown", e => {
@@ -1323,8 +972,7 @@ if faltando:
   desenharRecentes();
   atualizarCabecalho();
   desenharResultados();
-  definirStatus(iaPronta(lerCfg()) ? "Pronto para buscar." : "Conecte uma IA para começar.");
-  concluirLoginOpenRouter();
+  definirStatus("Pronto para buscar.");
   </script>
 </body>
 </html>
