@@ -181,7 +181,7 @@
 
   <header class="wrap topo">
     <button class="conexao" id="btnConexao" type="button" aria-haspopup="dialog">
-      <span class="label-s conexao__estado" id="estadoIa" data-ok="1">IA: 3 serviços</span>
+      <span class="label-s conexao__estado" id="estadoIa" data-ok="1">IA: 2 serviços</span>
       <span class="label-s conexao__estado" id="estadoStream" data-ok="1">Spotify</span>
       <span class="link-m">Conexões</span>
     </button>
@@ -240,7 +240,7 @@
 
   <footer>
     <div class="wrap">
-      <p class="texto-s">As buscas vão para serviços públicos de IA (Pollinations e OVHcloud). Não digite dados pessoais. Resultados podem ter erros. Confirmada: faixa encontrada no catálogo.</p>
+      <p class="texto-s">As buscas vão para serviços públicos de IA (Pollinations e APILLMFree). Não digite dados pessoais. Resultados podem ter erros. Confirmada: faixa encontrada no catálogo.</p>
     </div>
   </footer>
 
@@ -295,13 +295,13 @@
 
   /* ═════════ Configuração ═════════ */
   // Serviços públicos de IA: sem chave, sem cadastro, chamados direto do navegador (formato OpenAI).
-  // Limites são por IP de quem visita: Pollinations ~1 pedido a cada 15 s; OVHcloud 2 por minuto por modelo.
-  const OVH = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions";
+  // Limites são por IP de quem visita. Testados em 05/12/2026:
+  //   Pollinations: cerca de 1 pedido a cada 15 s. APILLMFree: 1 por segundo, 10 mil por dia.
+  //   OVHcloud: a cota anônima acabou após poucos pedidos e só renova em semanas, por isso fica desligada.
   const SERVICOS = {
     pollinations: { nome: "Pollinations", detalhe: "GPT rápido", url: "https://text.pollinations.ai/openai", modelo: "openai-fast", padrao: true },
-    ovh_gptoss:   { nome: "OVHcloud", detalhe: "gpt-oss 120B", url: OVH, modelo: "gpt-oss-120b", padrao: true },
-    ovh_llama:    { nome: "OVHcloud", detalhe: "Llama 3.3 70B", url: OVH, modelo: "Meta-Llama-3_3-70B-Instruct", padrao: true },
-    ovh_mistral:  { nome: "OVHcloud", detalhe: "Mistral Small 3.2", url: OVH, modelo: "Mistral-Small-3.2-24B-Instruct-2506", padrao: false }
+    apillmfree:   { nome: "APILLMFree", detalhe: "modelo aberto 35B", url: "https://api.apillmfree.com/v1/chat/completions", modelo: "free-ai", padrao: true },
+    ovh_gptoss:   { nome: "OVHcloud", detalhe: "gpt-oss 120B, cota curta", url: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", modelo: "gpt-oss-120b", padrao: false }
   };
   const STREAMS = { spotify: "Spotify", youtube_music: "YouTube Music", apple_music: "Apple Music", deezer: "Deezer" };
   const STREAM_CURTO = { spotify: "Spotify", youtube_music: "YT Music", apple_music: "Apple", deezer: "Deezer" };
