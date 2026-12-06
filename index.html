@@ -225,7 +225,9 @@
       <div class="faixa-acoes">
         <button class="tag label-s" id="soConfirmadas" type="button" aria-pressed="true">Só confirmadas no catálogo</button>
         <button class="link-m" id="btnCopiar" type="button" hidden>Copiar lista</button>
-        <button class="link-m" id="btnScript" type="button" hidden>Script de playlist (.py)</button>
+        <button class="link-m" id="btnCsv" type="button" hidden>Baixar CSV</button>
+        <button class="link-m" id="btnTxt" type="button" hidden>Baixar TXT</button>
+        <button class="link-m" id="btnScript" type="button" hidden>Script Spotify (.py)</button>
       </div>
     </div>
   </div>
@@ -448,7 +450,9 @@
       spotify: `https://open.spotify.com/search/${q}`,
       youtube_music: `https://music.youtube.com/search?q=${q}`,
       apple_music: `https://music.apple.com/search?term=${q}`,
-      deezer: `https://www.deezer.com/search/${q}`
+      deezer: `https://www.deezer.com/search/${q}`,
+      letras: `https://www.letras.mus.br/?q=${q}`,
+      genius: `https://genius.com/search?q=${q}`
     };
   }
 
@@ -617,6 +621,7 @@
   function htmlFaixa(t, i, cfg) {
     const outros = Object.keys(STREAMS).filter(s => s !== cfg.stream)
       .map(s => `<a class="label-s" href="${esc(urlSegura(t.links[s]))}" target="_blank" rel="noopener noreferrer">${STREAM_CURTO[s]} ↗</a>`).join("");
+    const letra = ["letras", "genius"].map(k => `<a class="label-s" href="${esc(urlSegura(t.links[k]))}" target="_blank" rel="noopener noreferrer">${k === "letras" ? "Letras" : "Genius"} ↗</a>`).join("");
     return `
       <article class="faixa-item" data-status="${t.status}">
         <div class="faixa-item__num label-m">${String(i + 1).padStart(2, "0")}</div>
@@ -636,6 +641,7 @@
           <div class="links">
             <a class="link-m" href="${esc(urlSegura(t.url))}" target="_blank" rel="noopener noreferrer">Ouvir no ${esc(STREAMS[cfg.stream])} ↗</a>
             <div class="outros">${outros}</div>
+            <div class="outros"><span class="label-s">Letra</span>${letra}</div>
           </div>
         </div>
       </article>`;
@@ -654,7 +660,7 @@
     const cfg = lerCfg(), caixaR = $("resultados"), lista = visiveis(), todos = estado.resultados;
     const temLista = lista.length > 0 && !estado.buscando;
     $("btnCopiar").hidden = !temLista;
-    $("btnScript").hidden = !temLista;
+    $("btnScript").hidden = $("btnCsv").hidden = $("btnTxt").hidden = !temLista;
 
     if (!todos.length) { caixaR.innerHTML = ""; return; }
 
@@ -748,7 +754,7 @@ Responda APENAS com JSON, neste formato exato:
     $("erro").hidden = true;
     modoBuscando(true);
     definirStatus(`Consultando ${ativos.length} ${ativos.length === 1 ? "serviço" : "serviços"} de IA…`);
-    $("btnCopiar").hidden = $("btnScript").hidden = true;
+    $("btnCopiar").hidden = $("btnScript").hidden = $("btnCsv").hidden = $("btnTxt").hidden = true;
     $("resultados").innerHTML = htmlEsqueleto(4);
 
     try {
@@ -832,6 +838,26 @@ Responda APENAS com JSON, neste formato exato:
       let ok = false; try { ok = document.execCommand("copy"); } catch {}
       ta.remove(); toast(ok ? "Lista copiada" : "Não consegui copiar");
     }
+  }
+
+  function baixarArquivo(conteudo, tipo, nome) {
+    const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: nome });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  const nomeArquivo = () => norm(estado.termo || "").replace(/\s+/g, "_").slice(0, 40) || "track_finder";
+
+  // CSV com Title,Artist: formato aceito por Soundiiz e TuneMyMusic.
+  function baixarCsv() {
+    const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const linhas = ["Title,Artist", ...visiveis().map(t => `${q(t.titulo)},${q(t.artista)}`)];
+    baixarArquivo("\uFEFF" + linhas.join("\r\n") + "\r\n", "text/csv;charset=utf-8", `playlist_${nomeArquivo()}.csv`);
+    toast("CSV baixado");
+  }
+  function baixarTxt() {
+    baixarArquivo(listaTexto().join("\n") + "\n", "text/plain;charset=utf-8", `playlist_${nomeArquivo()}.txt`);
+    toast("TXT baixado");
   }
 
   function baixarScript() {
@@ -943,6 +969,8 @@ if faltando:
   $("soConfirmadas").addEventListener("click", () => alternarConfirmadas());
   $("btnCopiar").addEventListener("click", copiarLista);
   $("btnScript").addEventListener("click", baixarScript);
+  $("btnCsv").addEventListener("click", baixarCsv);
+  $("btnTxt").addEventListener("click", baixarTxt);
   $("resultados").addEventListener("error", e => { // capa que não carregou vira placeholder
     if (e.target.matches?.("img.capa")) { const d = document.createElement("div"); d.className = "capa"; e.target.replaceWith(d); }
   }, true);
