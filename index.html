@@ -870,7 +870,7 @@
           <h3 class="display-s">${esc(t.titulo)}</h3>
           <p class="texto-m artista">${esc(t.artista)}</p>
           ${t.expressao ? `<blockquote class="acento-m citacao">“${esc(t.expressao)}”</blockquote>` : ""}
-          ${t.explicacao ? `<p class="texto-m explica">${esc(t.explicacao)}</p>` : ""}
+          ${explicacaoTexto(t.explicacao) ? `<p class="texto-m explica">${esc(explicacaoTexto(t.explicacao))}</p>` : ""}
         </div>
         <div class="metas">
           ${t.genero ? `<div class="pf-meta"><span class="label-s">${esc(tr("mGenero"))}</span><span class="label-m">${esc(rot(t.genero))}</span></div>` : ""}
@@ -944,7 +944,19 @@ ${figs}
 Do not invent songs: if you are not sure a track exists, leave it out.
 
 Reply with JSON only, in exactly this format:
-{"musicas":[{"titulo":"Official song title","artista":"Main artist","idioma":"Português | Inglês | Espanhol","genero":"Genre of the track, the closest match from: ${GENEROS.join(", ")}","figura":"Figure of speech used, the closest match from: ${FIGURAS.join(", ")}","expressao":"Short excerpt or expression from the lyrics, in its original language (max 12 words)","explicacao":"Short explanation of the meaning in the song, written in ${T[lang].langIA}"}]}`;
+{"musicas":[{"titulo":"Official song title","artista":"Main artist","idioma":"Português | Inglês | Espanhol","genero":"Genre of the track, the closest match from: ${GENEROS.join(", ")}","figura":"Figure of speech used, the closest match from: ${FIGURAS.join(", ")}","expressao":"Short excerpt or expression from the lyrics, in its original language (max 12 words)","explicacao":{"pt":"One short sentence on the meaning in the song, in Brazilian Portuguese","en":"The same sentence in English","es":"The same sentence in Spanish"}}]}
+The three "explicacao" texts must each be written in their own language (pt = Portuguese, en = English, es = Spanish), never all in the same one.`;
+  }
+
+  // Aceita texto simples (respostas antigas) ou {pt,en,es}
+  function explicacoesDe(v, txt) {
+    if (v && typeof v === "object") return { pt: txt(v.pt, 400), en: txt(v.en, 400), es: txt(v.es, 400) };
+    const u = txt(v, 400); return u ? { pt: u, en: u, es: u } : { pt: "", en: "", es: "" };
+  }
+  function explicacaoTexto(e) {
+    if (!e) return "";
+    if (typeof e === "string") return e;
+    return e[lang] || e.pt || e.en || e.es || "";
   }
 
   function limparFaixas(bruto) {
@@ -952,7 +964,7 @@ Reply with JSON only, in exactly this format:
     const saida = [];
     for (const item of bruto) {
       if (!item || typeof item !== "object") continue;
-      const f = { titulo: txt(item.titulo, 160), artista: txt(item.artista, 160), idioma: txt(item.idioma, 30), genero: txt(item.genero, 40), figura: txt(item.figura, 60), expressao: txt(item.expressao, 160), explicacao: txt(item.explicacao, 400) };
+      const f = { titulo: txt(item.titulo, 160), artista: txt(item.artista, 160), idioma: txt(item.idioma, 30), genero: txt(item.genero, 40), figura: txt(item.figura, 60), expressao: txt(item.expressao, 160), explicacao: explicacoesDe(item.explicacao, txt) };
       const chave = norm(f.artista) + "|" + norm(f.titulo);
       if (!f.titulo || !f.artista || vistos.has(chave)) continue;
       if (estado.artistas.length && !artistaEscolhido(f.artista)) continue; // só artistas escolhidos
