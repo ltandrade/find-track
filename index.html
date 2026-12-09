@@ -147,6 +147,9 @@
 
     footer { background: var(--base-preto); color: var(--base-off-white); padding: var(--margem) 0; }
     footer p { margin: 0; max-width: 820px; }
+    footer .autor { margin-top: 20px; }
+    footer .autor a { color: var(--base-off-white); text-decoration: underline; text-underline-offset: 4px; }
+    footer .autor a:hover, footer .autor a:focus-visible { color: var(--acento-lima); }
 
     .toast { position: fixed; left: 50%; bottom: var(--gutter); transform: translate(-50%, 20px); background: var(--base-preto); color: var(--base-off-white);
       padding: 14px 20px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; }
@@ -318,6 +321,7 @@
   <footer>
     <div class="wrap">
       <p class="texto-s" data-i18n="rodape">As buscas vão para serviços públicos de IA (Pollinations e APILLMFree). Não digite dados pessoais. Resultados podem ter erros. Confirmada: faixa encontrada no catálogo.</p>
+      <p class="label-m autor"><a href="https://www.ltandrade.com" target="_blank" rel="noopener">www.ltandrade.com</a></p>
     </div>
   </footer>
 
