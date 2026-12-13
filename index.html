@@ -8,6 +8,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=Roboto+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" />
+  <script>
+    // Visual alternativo "FM": aplicado antes de pintar a página. ?skin=fm liga, ?skin=padrao desliga.
+    (function () {
+      var skin = "padrao";
+      try {
+        var q = new URLSearchParams(location.search).get("skin");
+        if (q === "fm" || q === "padrao") localStorage.setItem("lupa_skin", q);
+        skin = localStorage.getItem("lupa_skin") === "fm" ? "fm" : "padrao";
+      } catch (e) {}
+      document.documentElement.setAttribute("data-skin", skin);
+      if (skin === "fm") document.write('<link rel="stylesheet" id="fonteFm" href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" />');
+    })();
+  </script>
   <style>
     /* ───── Tokens do design system "Portfólio" (tokens.css) ───── */
     :root {
@@ -46,6 +59,7 @@
     .label-m, .label-s, .link-m { text-transform: uppercase; }
     .link-m { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
     .pf-titulo { margin: 0; color: inherit; }
+    #titulo { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     .pf-titulo em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
     .pf-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: var(--pill-y) var(--pill-x); border-radius: var(--radius-pill); border: 1px solid transparent;
@@ -243,6 +257,236 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
       html { scroll-behavior: auto; }
     }
+
+    /* ───── Visual alternativo "FM" (inspirado em sites de scrobble de música) ─────
+       Ativado por html[data-skin="fm"]. Nada aqui afeta o visual padrão.
+       Contraste: vermelho #d51007 sobre branco 5,4:1; #ff5c4d sobre #141414 5,9:1; cinza #5f5f5f sobre branco 6,3:1. */
+    html:not([data-skin="fm"]) .skin-sair { display: none; }
+    html[data-skin="fm"] {
+      --fm-vermelho: #d51007;
+      --fm-vermelho-escuro: #a80b04;
+      --fm-vermelho-claro: #ff5c4d;
+      --fm-preto: #141414;
+      --fm-grafite: #222;
+      --fm-cinza: #5f5f5f;
+      --fm-linha: #e3e3e3;
+      --fm-fundo: #f7f7f7;
+      --fm-fonte: Barlow, "Helvetica Neue", Arial, system-ui, sans-serif;
+      --fm-lateral: 280px;
+      --fm-conteudo: 860px;
+      --fm-pad: max(var(--margem), calc((100% - var(--fm-lateral) - 40px - var(--fm-conteudo)) / 2));
+      scroll-padding-top: 64px;
+    }
+    html[data-skin="fm"] body {
+      background: #fff; color: var(--fm-grafite); font-family: var(--fm-fonte);
+      display: grid; align-content: start;
+      grid-template-columns: [full-start] minmax(var(--margem), 1fr) [side-start] var(--fm-lateral) [side-end] 40px [content-start] minmax(0, var(--fm-conteudo)) [content-end] minmax(var(--margem), 1fr) [full-end];
+    }
+    html[data-skin="fm"] .wrap { max-width: none; margin: 0; }
+    html[data-skin="fm"] body > *, html[data-skin="fm"] .hero > * { min-width: 0; }
+    html[data-skin="fm"] :focus-visible { outline: 3px solid var(--fm-vermelho); outline-offset: 2px; }
+    /* tipografia: troca as fontes do sistema Portfólio pela Barlow, sem caixa-alta forçada nos textos longos */
+    html[data-skin="fm"] .display-l, html[data-skin="fm"] .display-m, html[data-skin="fm"] .display-s,
+    html[data-skin="fm"] .texto-l, html[data-skin="fm"] .texto-m, html[data-skin="fm"] .texto-s,
+    html[data-skin="fm"] .label-m, html[data-skin="fm"] .label-s, html[data-skin="fm"] .link-m,
+    html[data-skin="fm"] .acento-m { font-family: var(--fm-fonte); letter-spacing: 0; }
+    html[data-skin="fm"] .label-s { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
+    html[data-skin="fm"] .label-m { font-size: 14px; font-weight: 600; text-transform: none; }
+    html[data-skin="fm"] .link-m { font-size: 14px; font-weight: 600; text-transform: none; }
+
+    /* faixa escura do topo: cabeçalho + título + busca */
+    html[data-skin="fm"] .topo, html[data-skin="fm"] .hero__cab, html[data-skin="fm"] .busca {
+      grid-column: full; background: var(--fm-preto); color: #fff; padding-left: var(--fm-pad); padding-right: var(--fm-pad); margin: 0;
+    }
+    html[data-skin="fm"] .hero { display: contents; }
+    html[data-skin="fm"] .topo { grid-row: 1; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid #2c2c2c; gap: 16px; }
+    html[data-skin="fm"] .langs button { color: #fff; border-radius: 3px; padding: 6px 10px; min-height: 32px; }
+    html[data-skin="fm"] .langs button[aria-pressed="true"] { border-color: #fff; background: #fff; color: var(--fm-preto); }
+    html[data-skin="fm"] .langs button:focus-visible, html[data-skin="fm"] .topo :focus-visible,
+    html[data-skin="fm"] .hero__cab :focus-visible, html[data-skin="fm"] .busca :focus-visible { outline-color: #fff; }
+    html[data-skin="fm"] .conexao { color: #fff; }
+    html[data-skin="fm"] .conexao__estado { border-color: #555; border-radius: 3px; color: #fff; text-transform: none; }
+    html[data-skin="fm"] .conexao__estado[data-ok="1"] { background: #2b2b2b; border-color: #2b2b2b; }
+    html[data-skin="fm"] .conexao__estado[data-ok="1"]::before { content: "●"; color: #3ccf6a; margin-right: 6px; }
+    html[data-skin="fm"] .skin-sair { background: none; border: 1px solid #555; border-radius: 3px; color: #fff; padding: 6px 12px; min-height: 32px; text-decoration: none; }
+    html[data-skin="fm"] .skin-sair:hover { border-color: #fff; }
+
+    html[data-skin="fm"] .hero__cab { grid-row: 2; position: relative; overflow: hidden; padding-top: 48px; padding-bottom: 8px;
+      background: radial-gradient(120% 140% at 100% 0%, rgba(213, 16, 7, 0.38), transparent 55%), var(--fm-preto); }
+    html[data-skin="fm"] .hero__cab h1 { font-weight: 800; font-size: 64px; letter-spacing: -0.02em; line-height: 1; display: flex; align-items: center; gap: 16px; }
+    html[data-skin="fm"] .hero__cab h1::before { content: ""; flex: none; width: 0.7em; height: 0.7em; border-radius: 6px; background:
+      linear-gradient(#fff, #fff) 18% 78% / 14% 40% no-repeat, linear-gradient(#fff, #fff) 43% 78% / 14% 62% no-repeat,
+      linear-gradient(#fff, #fff) 68% 78% / 14% 30% no-repeat, var(--fm-vermelho); }
+    html[data-skin="fm"] .hero__cab h1 em { font-family: var(--fm-fonte); font-style: normal; font-weight: 400; letter-spacing: -0.02em; }
+    html[data-skin="fm"] .hero__cab .texto-l { color: #d6d6d6; font-size: 20px; }
+    /* equalizador decorativo */
+    html[data-skin="fm"] .hero__cab::after { content: ""; position: absolute; right: var(--fm-pad); bottom: 0; width: 132px; height: 84px; opacity: 0.9;
+      background:
+        linear-gradient(var(--fm-vermelho), var(--fm-vermelho)) 0 100% / 16px 60% no-repeat,
+        linear-gradient(var(--fm-vermelho), var(--fm-vermelho)) 29px 100% / 16px 90% no-repeat,
+        linear-gradient(var(--fm-vermelho), var(--fm-vermelho)) 58px 100% / 16px 40% no-repeat,
+        linear-gradient(var(--fm-vermelho), var(--fm-vermelho)) 87px 100% / 16px 75% no-repeat,
+        linear-gradient(var(--fm-vermelho), var(--fm-vermelho)) 116px 100% / 16px 50% no-repeat;
+      animation: fm-eq 1.6s ease-in-out infinite alternate; }
+    @keyframes fm-eq {
+      0%   { background-size: 16px 60%, 16px 90%, 16px 40%, 16px 75%, 16px 50%; }
+      33%  { background-size: 16px 30%, 16px 55%, 16px 85%, 16px 45%, 16px 70%; }
+      66%  { background-size: 16px 80%, 16px 35%, 16px 60%, 16px 90%, 16px 25%; }
+      100% { background-size: 16px 45%, 16px 70%, 16px 30%, 16px 55%, 16px 85%; }
+    }
+
+    html[data-skin="fm"] .busca { grid-row: 3; padding-top: 24px; padding-bottom: 40px; gap: 0; align-items: stretch; }
+    html[data-skin="fm"] .busca input { background: #fff; color: var(--fm-grafite); border: 2px solid #fff; border-radius: 4px 0 0 4px;
+      padding: 0 18px; min-height: 56px; font-size: 20px; font-family: var(--fm-fonte); max-width: calc(var(--fm-lateral) + 40px + var(--fm-conteudo) - 140px); }
+    html[data-skin="fm"] .busca input::placeholder { color: var(--fm-cinza); opacity: 1; }
+    html[data-skin="fm"] .busca input:focus { border-color: var(--fm-vermelho-claro); outline: none; box-shadow: 0 0 0 3px #fff; }
+    html[data-skin="fm"] .busca .pf-pill { border-radius: 0 4px 4px 0; min-width: 140px; min-height: 56px; font-size: 16px; }
+
+    /* botões e tags */
+    html[data-skin="fm"] .pf-pill { background: var(--fm-vermelho); color: #fff; border-color: var(--fm-vermelho); border-radius: 4px; padding: 12px 22px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+    html[data-skin="fm"] .pf-pill:hover { background: var(--fm-vermelho-escuro); border-color: var(--fm-vermelho-escuro); color: #fff; }
+    html[data-skin="fm"] .pf-pill--contorno, html[data-skin="fm"] .pf-pill--contorno-escuro { background: transparent; color: var(--fm-grafite); border-color: #bbb; }
+    html[data-skin="fm"] .pf-pill--contorno:hover, html[data-skin="fm"] .pf-pill--contorno-escuro:hover { background: var(--fm-fundo); color: var(--fm-grafite); border-color: var(--fm-grafite); }
+    html[data-skin="fm"] .tag { border: 1px solid var(--fm-linha); background: #fff; color: var(--fm-grafite); border-radius: 3px; padding: 7px 11px; font-weight: 500; text-transform: none; font-size: 14px; }
+    html[data-skin="fm"] .tag:hover { background: var(--fm-fundo); border-color: #c9c9c9; }
+    html[data-skin="fm"] .tag[aria-pressed="true"] { background: var(--fm-vermelho); border-color: var(--fm-vermelho); color: #fff; font-weight: 600; }
+    html[data-skin="fm"] .tags:not(#tagsArtista) .tag[aria-pressed="true"]::before { content: "✓"; margin-right: 6px; }
+
+    /* coluna lateral de filtros (vem antes dos resultados no código, por isso fica à esquerda: mesma ordem para leitor de tela e teclado) */
+    html[data-skin="fm"] .filtros { grid-column: side; grid-row: 4 / span 2; display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin: 0; padding: 32px 0 var(--secao); }
+    html[data-skin="fm"] .filtros > .label-s { color: var(--fm-cinza); border-top: 1px solid var(--fm-linha); padding-top: 18px; margin-top: 8px; font-size: 13px; }
+    html[data-skin="fm"] .filtros > .label-s:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+    html[data-skin="fm"] .recentes { padding-top: 0; gap: 6px 10px; }
+    html[data-skin="fm"] .recentes .link-m { color: var(--fm-vermelho); text-decoration: none; font-weight: 600; }
+    html[data-skin="fm"] .recentes .link-m:hover { text-decoration: underline; }
+    html[data-skin="fm"] .recentes .label-s { color: #b5b5b5; }
+    html[data-skin="fm"] .recentes button.label-s { color: var(--fm-cinza); }
+    html[data-skin="fm"] .artistas__campo { max-width: none; gap: 0; }
+    html[data-skin="fm"] .artistas__campo input { border: 1px solid #c9c9c9; border-right: 0; border-radius: 3px 0 0 3px; padding: 0 10px; min-height: 40px; font-family: var(--fm-fonte); font-size: 15px; }
+    html[data-skin="fm"] .artistas__campo input::placeholder { color: var(--fm-cinza); opacity: 1; }
+    html[data-skin="fm"] .artistas__campo input:focus { border-color: var(--fm-vermelho); outline: none; box-shadow: inset 0 0 0 1px var(--fm-vermelho); }
+    html[data-skin="fm"] .artistas__mais { width: 40px; height: 40px; border-color: var(--fm-vermelho); background: var(--fm-vermelho); color: #fff; border-radius: 0 3px 3px 0; font-family: var(--fm-fonte); }
+    html[data-skin="fm"] .artistas__mais:hover { background: var(--fm-vermelho-escuro); color: #fff; }
+
+    /* barra de status: abas sob o topo, só na coluna de conteúdo */
+    html[data-skin="fm"] .pf-faixa { grid-column: content; grid-row: 4; background: #fff; color: var(--fm-grafite); min-height: 0; border-bottom: 1px solid var(--fm-linha); top: 0; }
+    html[data-skin="fm"] .pf-faixa .wrap { padding: 20px 0 12px; }
+    html[data-skin="fm"] #status { font-size: 15px; font-weight: 600; padding-bottom: 10px; margin-bottom: -13px; border-bottom: 3px solid var(--fm-vermelho); }
+    html[data-skin="fm"] .faixa-acoes .link-m { color: var(--fm-grafite); background: var(--fm-fundo); border: 1px solid var(--fm-linha); border-radius: 3px; padding: 6px 10px; text-decoration: none; }
+    html[data-skin="fm"] .faixa-acoes .link-m:hover { border-color: #bbb; }
+
+    html[data-skin="fm"] main { grid-column: content; grid-row: 5; padding: 8px 0 var(--secao); }
+    html[data-skin="fm"] .erro { background: #fff1f0; color: var(--fm-grafite); border: 1px solid #f3b7b2; border-left: 4px solid var(--fm-vermelho); border-radius: 3px; margin: 16px 0; }
+    html[data-skin="fm"] .passo { border-top: 0; padding-top: 32px; }
+
+    /* resultados como lista de "faixas mais tocadas" */
+    html[data-skin="fm"] #resultados { counter-reset: none; }
+    html[data-skin="fm"] .faixa-item { grid-template-columns: 40px 72px minmax(0, 1fr) 250px; column-gap: 16px; border-top: 1px solid var(--fm-linha); padding: 16px 8px; align-items: start; }
+    html[data-skin="fm"] .faixa-item:first-child { border-top: 0; }
+    html[data-skin="fm"] .faixa-item:hover { background: #fafafa; }
+    html[data-skin="fm"] .faixa-item__num { font-size: 18px; font-weight: 600; color: var(--fm-cinza); text-align: center; padding-top: 22px; }
+    html[data-skin="fm"] .capa { width: 72px; height: 72px; border-radius: 2px; background: #ececec linear-gradient(135deg, #f1f1f1, #dedede); }
+    html[data-skin="fm"] .faixa-item h3 { font-size: 20px; font-weight: 700; letter-spacing: 0; line-height: 1.2; color: var(--fm-grafite); }
+    html[data-skin="fm"] .faixa-item .artista { font-size: 15px; color: var(--fm-cinza); margin-top: 2px; }
+    html[data-skin="fm"] .citacao { font-family: var(--fm-fonte); font-style: italic; font-weight: 500; font-size: 17px; line-height: 1.4; margin: 12px 0 8px; padding-left: 12px; border-left: 3px solid var(--fm-vermelho); }
+    html[data-skin="fm"] .faixa-item .explica { font-size: 15px; color: #3d3d3d; }
+    html[data-skin="fm"] .metas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; padding-top: 4px; align-content: start; }
+    html[data-skin="fm"] .meta-fontes, html[data-skin="fm"] .metas .links { grid-column: 1 / -1; }
+    html[data-skin="fm"] .pf-meta { gap: 1px; }
+    html[data-skin="fm"] .pf-meta .label-s:first-child { color: var(--fm-cinza); font-weight: 500; font-size: 11px; text-transform: uppercase; }
+    html[data-skin="fm"] .pf-meta .label-m { font-size: 14px; }
+    html[data-skin="fm"] .faixa-item[data-status="ok"] .meta-catalogo .label-m { color: #13703a; }
+    html[data-skin="fm"] .meta-fontes .label-s:last-child { text-transform: none; font-weight: 500; color: #3d3d3d; }
+    html[data-skin="fm"] .meta-fontes::after { content: ""; display: block; height: 6px; margin-top: 6px; border-radius: 3px;
+      background: linear-gradient(var(--fm-vermelho), var(--fm-vermelho)) 0 0 / min(100%, calc(var(--fontes) * 50%)) 100% no-repeat, #ececec; }
+    html[data-skin="fm"] .metas .links > .link-m { background: var(--fm-vermelho); color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 3px; }
+    html[data-skin="fm"] .metas .links > .link-m:hover { background: var(--fm-vermelho-escuro); }
+    html[data-skin="fm"] .metas .links .outros a { color: var(--fm-vermelho); text-transform: none; font-size: 13px; }
+    html[data-skin="fm"] .metas .links .outros .label-s { text-transform: none; }
+    html[data-skin="fm"] .barra, html[data-skin="fm"] .esqueleto .capa { background: #ececec; border-radius: 3px; }
+
+    html[data-skin="fm"] footer { grid-column: full; grid-row: 6; background: var(--fm-preto); }
+    html[data-skin="fm"] footer .wrap { padding-left: var(--fm-pad); padding-right: var(--fm-pad); }
+    html[data-skin="fm"] footer .autor a:hover, html[data-skin="fm"] footer .autor a:focus-visible { color: var(--fm-vermelho-claro); }
+    html[data-skin="fm"] footer :focus-visible { outline-color: #fff; }
+
+    html[data-skin="fm"] .toast { background: var(--fm-preto); border-left: 4px solid var(--fm-vermelho); border-radius: 3px; text-transform: none; font-size: 15px; }
+    html[data-skin="fm"] .consent { background: var(--fm-preto); }
+    html[data-skin="fm"] .consent .pf-pill--contorno { color: #fff; border-color: #777; }
+    html[data-skin="fm"] .consent .pf-pill--contorno:hover { background: #2b2b2b; color: #fff; }
+    html[data-skin="fm"] .consent :focus-visible { outline-color: #fff; }
+
+    /* painel de conexões claro */
+    html[data-skin="fm"] dialog.painel { background: #fff; color: var(--fm-grafite); }
+    html[data-skin="fm"] dialog.painel::backdrop { background: rgba(20, 20, 20, 0.6); }
+    html[data-skin="fm"] .painel__cab button, html[data-skin="fm"] .painel__rodape > button:first-child, html[data-skin="fm"] .campo__linha button { color: var(--fm-grafite); }
+    html[data-skin="fm"] .painel h2 { font-weight: 800; }
+    html[data-skin="fm"] .painel h2 em { color: var(--fm-vermelho); font-family: var(--fm-fonte); font-style: normal; }
+    html[data-skin="fm"] .bloco { border-top-color: var(--fm-linha); }
+    html[data-skin="fm"] .tile { color: var(--fm-grafite); border-color: var(--fm-linha); border-radius: 4px; }
+    html[data-skin="fm"] .tile:hover { background: var(--fm-fundo); }
+    html[data-skin="fm"] .tile[aria-pressed="true"] { background: #fff1f0; border-color: var(--fm-vermelho); box-shadow: inset 0 0 0 1px var(--fm-vermelho); color: var(--fm-grafite); }
+    html[data-skin="fm"] .campo input[type="text"], html[data-skin="fm"] .campo input[type="password"], html[data-skin="fm"] .campo input[type="url"] {
+      color: var(--fm-grafite); border: 1px solid #c9c9c9; border-radius: 3px; padding: 10px; }
+    html[data-skin="fm"] .campo input::placeholder { color: var(--fm-cinza); opacity: 1; }
+    html[data-skin="fm"] .campo input:focus { border-color: var(--fm-vermelho); box-shadow: inset 0 0 0 1px var(--fm-vermelho); }
+    html[data-skin="fm"] .teste__msg[data-tipo="ok"] { color: #13703a; }
+    html[data-skin="fm"] .teste__msg[data-tipo="erro"] { background: #fff1f0; color: var(--fm-grafite); border-left: 3px solid var(--fm-vermelho); }
+    html[data-skin="fm"] .painel a { color: var(--fm-vermelho); }
+
+    /* FM: tablet e celular, uma coluna só */
+    @media (max-width: 960px) {
+      html[data-skin="fm"] { --fm-pad: var(--margem); }
+      html[data-skin="fm"] body { grid-template-columns: [full-start] var(--margem) [side-start content-start] minmax(0, 1fr) [side-end content-end] var(--margem) [full-end]; }
+      html[data-skin="fm"] .filtros { grid-row: 4; padding: 24px 0 8px; gap: 8px; }
+      html[data-skin="fm"] .pf-faixa { grid-row: 5; }
+      html[data-skin="fm"] main { grid-row: 6; }
+      html[data-skin="fm"] footer { grid-row: 7; }
+      html[data-skin="fm"] .faixa-item { grid-template-columns: 32px 64px minmax(0, 1fr); }
+      html[data-skin="fm"] .faixa-item > :nth-child(4) { grid-column: 3; padding-top: 12px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px 20px; }
+      html[data-skin="fm"] .capa { width: 64px; height: 64px; }
+    }
+    @media (max-width: 700px) {
+      html[data-skin="fm"] .topo { justify-content: flex-start; }
+      html[data-skin="fm"] .skin-sair { margin-left: auto; }
+      html[data-skin="fm"] .hero__cab { padding-top: 28px; }
+      html[data-skin="fm"] .hero__cab h1 { font-size: 40px; gap: 12px; }
+      html[data-skin="fm"] .hero__cab .texto-l { font-size: 17px; padding-right: 72px; }
+      html[data-skin="fm"] .hero__cab::after { transform: scale(0.5); transform-origin: right bottom; }
+      html[data-skin="fm"] .busca { flex-direction: row; padding-top: 16px; padding-bottom: 24px; }
+      html[data-skin="fm"] .busca input { font-size: 17px; min-height: 52px; padding: 0 14px; }
+      html[data-skin="fm"] .busca .pf-pill { min-width: 0; min-height: 52px; padding: 0 18px; width: auto; }
+      /* filtros viram faixas roláveis na horizontal, para não empurrar os resultados para longe */
+      html[data-skin="fm"] .filtros > .tags, html[data-skin="fm"] .recentes { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--margem)); padding: 2px var(--margem) 6px; scrollbar-width: thin; }
+      html[data-skin="fm"] .filtros .tag { white-space: nowrap; flex: none; }
+      html[data-skin="fm"] .filtros > .label-s { padding-top: 12px; margin-top: 4px; }
+      html[data-skin="fm"] .pf-faixa .wrap { padding: 14px 0 10px; }
+      html[data-skin="fm"] #status { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; padding-left: 10px; border-left: 3px solid var(--fm-vermelho); }
+      html[data-skin="fm"] .faixa-item { grid-template-columns: 24px 56px minmax(0, 1fr); grid-template-areas: none; column-gap: 12px; padding: 14px 0; }
+      html[data-skin="fm"] .faixa-item > :nth-child(1) { grid-area: auto; padding-top: 18px; font-size: 15px; }
+      html[data-skin="fm"] .faixa-item > :nth-child(2) { grid-area: auto; }
+      html[data-skin="fm"] .faixa-item > :nth-child(3) { grid-area: auto; }
+      html[data-skin="fm"] .faixa-item > :nth-child(4) { grid-area: auto; grid-column: 1 / -1; padding: 12px 0 0 36px; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+      html[data-skin="fm"] .capa { width: 56px; height: 56px; }
+      html[data-skin="fm"] .faixa-item h3 { font-size: 18px; }
+      html[data-skin="fm"] .citacao { font-size: 16px; }
+    }
+    @media (max-width: 380px) {
+      html[data-skin="fm"] .busca { flex-direction: column; }
+      html[data-skin="fm"] .busca input { border-radius: 4px 4px 0 0; }
+      html[data-skin="fm"] .busca .pf-pill { border-radius: 0 0 4px 4px; width: 100%; }
+    }
+    /* alvos de toque de 44px em telas de toque */
+    @media (pointer: coarse) {
+      html[data-skin="fm"] .tag, html[data-skin="fm"] .langs button, html[data-skin="fm"] .skin-sair,
+      html[data-skin="fm"] .faixa-acoes .link-m, html[data-skin="fm"] .recentes button { min-height: 44px; }
+      html[data-skin="fm"] .artistas__mais { width: 44px; height: 44px; }
+      html[data-skin="fm"] .artistas__campo input { min-height: 44px; }
+    }
+    @media (forced-colors: active) {
+      html[data-skin="fm"] .hero__cab::after, html[data-skin="fm"] .hero__cab h1::before { forced-color-adjust: none; }
+      html[data-skin="fm"] .tag[aria-pressed="true"] { border: 2px solid Highlight; }
+    }
   </style>
 </head>
 <body>
@@ -254,12 +498,13 @@
       <span class="label-s conexao__estado" id="estadoStream" data-ok="1">Spotify</span>
       <span class="link-m" data-i18n="conexoes">Conexões</span>
     </button>
+    <button class="link-m skin-sair" id="btnSkin" type="button" data-i18n="skinVoltar">Visual padrão</button>
   </header>
 
   <section class="wrap hero">
     <div class="hero__cab">
       <div>
-        <h1 class="pf-titulo display-l">Track <em>Finder</em></h1>
+        <h1 class="pf-titulo display-l" id="titulo">Track <em>Finder</em></h1>
         <p class="texto-l" data-i18n="sub">Encontre músicas pela letra. Digite uma palavra, frase ou tema.</p>
       </div>
     </div>
@@ -509,6 +754,7 @@
       spPreencha: "Preencha Client ID e Client Secret.", spFalando: "Falando com o Spotify…", spConectado: "Conectado ✓",
       spRecusouCred: "Spotify recusou as credenciais.", spNaoRespondeu: "Spotify não respondeu.", spApagadas: "Credenciais apagadas.",
       detalhe: { pollinations: "GPT rápido", apillmfree: "modelo aberto 35B", ovh_gptoss: "gpt-oss 120B, cota curta" },
+      skinOn: "Modo FM ligado. Digite scrobble de novo para voltar.", skinOff: "Visual padrão de volta.", skinVoltar: "Visual padrão",
       langIA: "Brazilian Portuguese"
     },
     en: {
@@ -553,6 +799,7 @@
       spPreencha: "Fill in Client ID and Client Secret.", spFalando: "Talking to Spotify…", spConectado: "Connected ✓",
       spRecusouCred: "Spotify rejected the credentials.", spNaoRespondeu: "Spotify did not answer.", spApagadas: "Credentials deleted.",
       detalhe: { pollinations: "fast GPT", apillmfree: "open 35B model", ovh_gptoss: "gpt-oss 120B, short quota" },
+      skinOn: "FM mode on. Type scrobble again to go back.", skinOff: "Default look is back.", skinVoltar: "Default look",
       langIA: "English"
     },
     es: {
@@ -597,6 +844,7 @@
       spPreencha: "Completa Client ID y Client Secret.", spFalando: "Hablando con Spotify…", spConectado: "Conectado ✓",
       spRecusouCred: "Spotify rechazó las credenciales.", spNaoRespondeu: "Spotify no respondió.", spApagadas: "Credenciales borradas.",
       detalhe: { pollinations: "GPT rápido", apillmfree: "modelo abierto 35B", ovh_gptoss: "gpt-oss 120B, cuota corta" },
+      skinOn: "Modo FM activado. Escribe scrobble otra vez para volver.", skinOff: "Volvió el visual estándar.", skinVoltar: "Visual estándar",
       langIA: "Spanish"
     }
   };
@@ -913,7 +1161,7 @@
       .map(s => `<a class="label-s" href="${esc(urlSegura(t.links[s]))}" target="_blank" rel="noopener noreferrer">${STREAM_CURTO[s]} ↗</a>`).join("");
     const letra = ["letras", "genius"].map(k => `<a class="label-s" href="${esc(urlSegura(t.links[k]))}" target="_blank" rel="noopener noreferrer">${k === "letras" ? "Letras" : "Genius"} ↗</a>`).join("");
     return `
-      <article class="faixa-item" data-status="${t.status}">
+      <article class="faixa-item" data-status="${t.status}" style="--fontes:${t.fontes?.length || 0}">
         <div class="faixa-item__num label-m">${String(i + 1).padStart(2, "0")}</div>
         ${t.capa ? `<img class="capa" src="${esc(urlSegura(t.capa))}" alt="" loading="lazy" referrerpolicy="no-referrer" />` : `<div class="capa"></div>`}
         <div>
@@ -926,8 +1174,8 @@
           ${t.genero ? `<div class="pf-meta"><span class="label-s">${esc(tr("mGenero"))}</span><span class="label-m">${esc(rot(t.genero))}</span></div>` : ""}
           ${t.figura ? `<div class="pf-meta"><span class="label-s">${esc(tr("mFigura"))}</span><span class="label-m">${esc(rot(t.figura))}</span></div>` : ""}
           ${t.idioma ? `<div class="pf-meta"><span class="label-s">${esc(tr("mIdioma"))}</span><span class="label-m">${esc(rot(t.idioma))}</span></div>` : ""}
-          <div class="pf-meta"><span class="label-s">${esc(tr("mCatalogo"))}</span><span class="label-m">${esc(rotuloStatus(t.status))}</span></div>
-          ${t.fontes?.length ? `<div class="pf-meta"><span class="label-s">${esc(t.fontes.length > 1 ? tr("sugeridaPorN", t.fontes.length) : tr("sugeridaPor"))}</span><span class="label-s">${esc(t.fontes.map(f => `${SERVICOS[f].nome} ${detalheServico(f)}`).join(" ✦ "))}</span></div>` : ""}
+          <div class="pf-meta meta-catalogo"><span class="label-s">${esc(tr("mCatalogo"))}</span><span class="label-m">${esc(rotuloStatus(t.status))}</span></div>
+          ${t.fontes?.length ? `<div class="pf-meta meta-fontes"><span class="label-s">${esc(t.fontes.length > 1 ? tr("sugeridaPorN", t.fontes.length) : tr("sugeridaPor"))}</span><span class="label-s">${esc(t.fontes.map(f => `${SERVICOS[f].nome} ${detalheServico(f)}`).join(" ✦ "))}</span></div>` : ""}
           <div class="links">
             <a class="link-m" href="${esc(urlSegura(t.url))}" target="_blank" rel="noopener noreferrer">${esc(tr("ouvirNo", STREAMS[cfg.stream]))} ↗</a>
             <div class="outros">${outros}</div>
@@ -1050,6 +1298,7 @@ The three "explicacao" texts must each be written in their own language (pt = Po
     if (estado.buscando) { estado.buscando.abort(); return; } // segundo clique = cancelar
     const campo = $("campoBusca"), termo = campo.value.trim();
     if (!termo) { campo.focus(); return; }
+    if (CODIGOS_SKIN.includes(norm(termo).replace(/ /g, ""))) { campo.value = ""; alternarSkin(); campo.focus(); return; } // cheat
     const cfg = lerCfg(), ativos = servicosAtivos(), qtd = estado.qtd;
 
     const ctrl = new AbortController();
@@ -1304,6 +1553,46 @@ if faltando:
 
   document.addEventListener("keydown", e => {
     if (e.key === "/" && !painel.open && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || "")) { e.preventDefault(); $("campoBusca").focus(); }
+  });
+
+
+  /* ═════════ Visual alternativo "FM" (cheat) ═════════ */
+  // Liga e desliga de três jeitos: digitar "scrobble" (ou "lastfm") na busca, o código Konami
+  // (↑ ↑ ↓ ↓ ← → ← → B A) fora de campos de texto, ou abrir a página com ?skin=fm (?skin=padrao volta).
+  // Também liga e desliga com 5 cliques (ou toques) seguidos no título "Track Finder", em até 2 segundos.
+  // No visual FM, o botão "Visual padrão" no topo também volta, para ninguém ficar preso nele.
+  const CODIGOS_SKIN = ["scrobble", "lastfm"];
+  const KONAMI = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"];
+  let konamiPos = 0;
+  const skinAtual = () => document.documentElement.dataset.skin === "fm" ? "fm" : "padrao";
+  function carregarFonteFm() {
+    if ($("fonteFm")) return;
+    const l = document.createElement("link");
+    l.id = "fonteFm"; l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap";
+    document.head.appendChild(l);
+  }
+  function alternarSkin() {
+    const nova = skinAtual() === "fm" ? "padrao" : "fm";
+    if (nova === "fm") carregarFonteFm();
+    document.documentElement.dataset.skin = nova;
+    pref.set("skin", nova);
+    if (new URLSearchParams(location.search).has("skin")) history.replaceState(null, "", location.pathname + location.hash);
+    toast(tr(nova === "fm" ? "skinOn" : "skinOff"));
+    evento("visual", { skin: nova });
+  }
+  let cliquesTitulo = [];
+  $("titulo").addEventListener("click", () => {
+    const agora = Date.now();
+    cliquesTitulo = cliquesTitulo.filter(t => agora - t < 2000).concat(agora);
+    if (cliquesTitulo.length >= 5) { cliquesTitulo = []; alternarSkin(); }
+  });
+  $("btnSkin").addEventListener("click", () => { alternarSkin(); $("campoBusca").focus(); });
+  document.addEventListener("keydown", e => {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || "") || e.target?.isContentEditable) { konamiPos = 0; return; }
+    const k = (e.key || "").toLowerCase();
+    konamiPos = k === KONAMI[konamiPos] ? konamiPos + 1 : (k === "arrowup" ? Math.min(konamiPos, 2) || 1 : 0);
+    if (konamiPos === KONAMI.length) { konamiPos = 0; alternarSkin(); }
   });
 
   /* ═════════ Início ═════════ */

@@ -31,4 +31,19 @@ Como o projeto é um arquivo só, **o design está dentro do `<style>` do `index
 
 Os tokens e os componentes são cópias reduzidas do que está no sistema (`tokens.css` e `components/bundle.css`), sem os tokens de slides, por exemplo. Se o sistema mudar, atualize esses dois blocos.
 
+## Visual alternativo "FM" (cheat)
+
+Existe um segundo visual, escondido, inspirado em sites de scrobble de música: topo escuro, vermelho como cor de ação, filtros numa coluna lateral e resultados em formato de parada. É responsivo e acessível (contraste AA, foco visível, alvos de toque de 44 px, mesma ordem para teclado e leitor de tela).
+
+Para ligar ou desligar:
+
+- digite **scrobble** (ou **lastfm**) na busca e aperte Enter;
+- ou clique (ou toque) **5 vezes seguidas no título Track Finder**, em até 2 segundos;
+- ou use o código Konami fora de um campo de texto: ↑ ↑ ↓ ↓ ← → ← → B A;
+- ou abra o site com `?skin=fm` (e `?skin=padrao` para voltar).
+
+No visual FM aparece o botão **Visual padrão** no topo, para sair sem precisar do código. A escolha fica salva no navegador.
+
+O CSS fica no bloco `Visual alternativo "FM"`, no fim do `<style>`, e só vale com `html[data-skin="fm"]`; o visual padrão não muda.
+
 Criado por [www.ltandrade.com](https://www.ltandrade.com).
