@@ -31,6 +31,10 @@ Como o projeto é um arquivo só, **o design está dentro do `<style>` do `index
 
 Os tokens e os componentes são cópias reduzidas do que está no sistema (`tokens.css` e `components/bundle.css`), sem os tokens de slides, por exemplo. Se o sistema mudar, atualize esses dois blocos.
 
+### Visual "Mesa"
+
+O visual padrão recebe por cima o bloco `Visual "Mesa"`, no fim do `<style>`: um desktop retrô em duas cores (`#1F1D1E` e `#F4F2ED`), com fundo pontilhado, janelas de borda de 2 px e sombra dura, barra de título invertida, Pixelify Sans nos rótulos e Archivo nos textos. O bloco só muda a aparência e vale para `html:not([data-skin="fm"])`; apagar o bloco devolve o visual do sistema Portfólio. O visual "FM" não é afetado.
+
 ## Visual alternativo "FM" (cheat)
 
 Existe um segundo visual, escondido, inspirado em sites de scrobble de música: topo escuro, vermelho como cor de ação, filtros numa coluna lateral e resultados em formato de parada. É responsivo e acessível (contraste AA, foco visível, alvos de toque de 44 px, mesma ordem para teclado e leitor de tela).

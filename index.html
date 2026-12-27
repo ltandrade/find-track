@@ -7,7 +7,7 @@
   <title>Track Finder</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=Roboto+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Pixelify+Sans:wght@400;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=Roboto+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" />
   <script>
     // Visual alternativo "FM": aplicado antes de pintar a página. ?skin=fm liga, ?skin=padrao desliga.
     (function () {
@@ -486,6 +486,130 @@
     @media (forced-colors: active) {
       html[data-skin="fm"] .hero__cab::after, html[data-skin="fm"] .hero__cab h1::before { forced-color-adjust: none; }
       html[data-skin="fm"] .tag[aria-pressed="true"] { border: 2px solid Highlight; }
+    }
+  
+    /* ───── Visual "Mesa" (desktop retrô em duas cores) ─────
+       Vale para o visual padrão: html:not([data-skin="fm"]). Só aparência, nenhuma função.
+       Duas cores (tinta e papel), fundo pontilhado, janelas com borda de 2px e sombra dura,
+       barra de título invertida, Pixelify Sans nos rótulos e Archivo nos textos.
+       Para voltar ao visual anterior, apague este bloco. O visual "FM" não é afetado. */
+    html:not([data-skin="fm"]) { --tinta: #1f1d1e; --papel: #f4f2ed; --font-pixel: "Pixelify Sans", ui-monospace, monospace; --font-display: var(--font-pixel); --font-mono: var(--font-pixel); --font-serif: var(--font-pixel); --font-sans: Archivo, system-ui, sans-serif; --borda: 2px solid var(--tinta); --sombra: 4px 4px 0 var(--tinta); --margem: 20px; --secao: 48px; }
+    html:not([data-skin="fm"]) body { background-color: var(--papel); background-image: radial-gradient(var(--tinta) .9px, transparent 1.1px); background-size: 5px 5px; }
+    html:not([data-skin="fm"]) :focus-visible, html:not([data-skin="fm"]) .pf-pill:focus-visible, html:not([data-skin="fm"]) .langs button:focus-visible, html:not([data-skin="fm"]) .artistas__mais:focus-visible { outline: 2px solid var(--papel); outline-offset: 0; box-shadow: 0 0 0 5px var(--tinta); }
+    html:not([data-skin="fm"]) .display-l { font-size: clamp(40px, 7vw, 76px); line-height: 1; font-weight: 600; letter-spacing: 0; }
+    html:not([data-skin="fm"]) .display-m { font-size: 32px; line-height: 1.1; font-weight: 600; letter-spacing: 0; }
+    html:not([data-skin="fm"]) .display-s { font-size: 24px; line-height: 1.15; font-weight: 600; letter-spacing: 0; }
+    html:not([data-skin="fm"]) .acento-m { font-size: 22px; line-height: 1.2; font-style: normal; }
+    html:not([data-skin="fm"]) .texto-l { font-size: 18px; letter-spacing: 0; }
+    html:not([data-skin="fm"]) .texto-m { font-size: 15px; line-height: 1.45; }
+    html:not([data-skin="fm"]) .texto-s { font-size: 14px; }
+    html:not([data-skin="fm"]) .label-m, html:not([data-skin="fm"]) .link-m { font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+    html:not([data-skin="fm"]) .label-s { font-size: 14px; letter-spacing: 0; text-transform: none; }
+    html:not([data-skin="fm"]) .link-m { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    html:not([data-skin="fm"]) .pf-titulo em { font-style: normal; font-weight: 400; letter-spacing: 0; }
+
+    /* Barra de menu */
+    html:not([data-skin="fm"]) .topo { max-width: none; min-height: 44px; padding-top: 0; padding-bottom: 0; background: var(--papel); border-bottom: var(--borda); }
+    html:not([data-skin="fm"]) .langs { gap: 0; }
+    html:not([data-skin="fm"]) .langs button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; }
+    html:not([data-skin="fm"]) .langs button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+    html:not([data-skin="fm"]) .conexao { min-height: 44px; padding: 0; }
+    html:not([data-skin="fm"]) .conexao__estado { border: var(--borda); padding: 3px 8px; }
+    html:not([data-skin="fm"]) .conexao__estado[data-ok="1"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+
+    /* Janela principal */
+    html:not([data-skin="fm"]) .hero { max-width: none; width: min(1360px, 100% - 32px); margin: 28px auto 0; padding: 0 20px 24px; background: var(--papel); border: var(--borda); box-shadow: var(--sombra); }
+    html:not([data-skin="fm"]) .hero::before { content: "Track Finder"; display: flex; align-items: center; min-height: 44px; margin: 0 -20px 20px; padding: 0 12px 0 44px; background: var(--tinta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23f4f2ed' d='M6 1h8v2H6zM6 3h1v7H6zM13 3h1v7h-1zM3 9h4v1H3zM2 10h5v2H2zM3 12h3v1H3zM10 9h4v1h-4zM9 10h5v2H9zM10 12h3v1h-3z'/%3E%3C/svg%3E") 12px center / 24px 24px no-repeat; color: var(--papel); font: 600 15px/1.2 var(--font-pixel); }
+    html:not([data-skin="fm"]) .hero .texto-l { margin-top: 12px; }
+    html:not([data-skin="fm"]) .busca { margin-top: 24px; gap: 12px; }
+    html:not([data-skin="fm"]) .busca input { font-family: var(--font-sans); font-size: 24px; border-bottom: var(--borda); }
+    html:not([data-skin="fm"]) .busca input::placeholder, html:not([data-skin="fm"]) .artistas__campo input::placeholder { opacity: .6; }
+    html:not([data-skin="fm"]) .busca input:focus, html:not([data-skin="fm"]) .artistas__campo input:focus { border-bottom-color: var(--tinta); box-shadow: 0 4px 0 var(--tinta); }
+    html:not([data-skin="fm"]) .filtros { margin-top: 24px; grid-template-columns: 96px 1fr; }
+    html:not([data-skin="fm"]) .tag { border: var(--borda); min-height: 44px; padding: 0 12px; }
+    html:not([data-skin="fm"]) .tag:hover { background: var(--papel); box-shadow: 3px 3px 0 var(--tinta); }
+    html:not([data-skin="fm"]) .tag[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+    html:not([data-skin="fm"]) .recentes button { min-height: 44px; }
+    html:not([data-skin="fm"]) .artistas__campo input { font-family: var(--font-sans); border-bottom: var(--borda); }
+    html:not([data-skin="fm"]) .artistas__mais { width: 44px; height: 44px; border: var(--borda); }
+    html:not([data-skin="fm"]) .artistas__mais:hover { background: var(--tinta); color: var(--papel); }
+
+    /* Botões */
+    html:not([data-skin="fm"]) .pf-pill { min-height: 44px; padding: 0 18px; border: var(--borda); border-radius: 0; background: var(--tinta); color: var(--papel); }
+    html:not([data-skin="fm"]) .pf-pill:hover { background: var(--papel); color: var(--tinta); border-color: var(--tinta); }
+    html:not([data-skin="fm"]) .pf-pill--contorno { background: var(--tinta); color: var(--papel); border-color: var(--papel); }
+    html:not([data-skin="fm"]) .pf-pill--contorno:hover { background: var(--papel); color: var(--tinta); border-color: var(--papel); }
+    html:not([data-skin="fm"]) .pf-pill--contorno-escuro { background: var(--papel); color: var(--tinta); border-color: var(--tinta); }
+    html:not([data-skin="fm"]) .pf-pill--contorno-escuro:hover { background: var(--tinta); color: var(--papel); }
+
+    /* Faixa de estado */
+    html:not([data-skin="fm"]) .pf-faixa { min-height: 48px; margin-top: 28px; background: var(--tinta); color: var(--papel); }
+    html:not([data-skin="fm"]) .pf-faixa .wrap { max-width: none; width: min(1360px, 100% - 32px); padding: 4px 0; }
+    html:not([data-skin="fm"]) .faixa-acoes button { min-height: 40px; color: var(--papel); }
+    html:not([data-skin="fm"]) .faixa-acoes .tag { min-height: 40px; padding: 0 10px; border-color: var(--papel); background: var(--tinta); color: var(--papel); }
+    html:not([data-skin="fm"]) .faixa-acoes .tag:hover { box-shadow: none; text-decoration: underline; }
+    html:not([data-skin="fm"]) .faixa-acoes .tag[aria-pressed="true"] { background: var(--papel); color: var(--tinta); }
+    html:not([data-skin="fm"]) .pf-faixa :focus-visible { outline: 2px solid var(--tinta); box-shadow: 0 0 0 5px var(--papel); }
+
+    /* Janela de resultados */
+    html:not([data-skin="fm"]) main { max-width: none; width: min(1360px, 100% - 32px); margin: 28px auto 48px; padding: 0; min-height: 0; }
+    html:not([data-skin="fm"]) main:has(#resultados:not(:empty)), html:not([data-skin="fm"]) main:has(.erro:not([hidden])) { padding: 0 20px 20px; background: var(--papel); border: var(--borda); box-shadow: var(--sombra); }
+    html:not([data-skin="fm"]) .erro { background: var(--tinta); color: var(--papel); margin: 20px 0; }
+    html:not([data-skin="fm"]) .erro .pf-pill--contorno-escuro { background: var(--tinta); color: var(--papel); border-color: var(--papel); }
+    html:not([data-skin="fm"]) .erro .pf-pill--contorno-escuro:hover { background: var(--papel); color: var(--tinta); }
+    html:not([data-skin="fm"]) .passo { border-top: 0; }
+    html:not([data-skin="fm"]) .faixa-item { border-top: var(--borda); grid-template-columns: 48px 96px minmax(0, 1fr) 260px; padding: 20px 0 28px; }
+    html:not([data-skin="fm"]) .faixa-item:first-child { border-top: 0; }
+    html:not([data-skin="fm"]) .capa { width: 96px; height: 96px; border: var(--borda); background-color: var(--papel); background-image: radial-gradient(var(--tinta) .9px, transparent 1.1px); background-size: 4px 4px; }
+    html:not([data-skin="fm"]) .barra { background-color: var(--papel); background-image: radial-gradient(var(--tinta) .9px, transparent 1.1px); background-size: 4px 4px; }
+    html:not([data-skin="fm"]) .citacao { margin: 16px 0 10px; font-size: 22px; }
+    html:not([data-skin="fm"]) .meta-catalogo .label-m { align-self: flex-start; padding: 2px 8px; background: var(--tinta); color: var(--papel); }
+    html:not([data-skin="fm"]) .faixa-item[data-status="erro"] .meta-catalogo .label-m, html:not([data-skin="fm"]) .faixa-item[data-status="nao"] .meta-catalogo .label-m, html:not([data-skin="fm"]) .faixa-item[data-status="pendente"] .meta-catalogo .label-m { background: var(--papel); color: var(--tinta); border: 1px dashed var(--tinta); }
+    html:not([data-skin="fm"]) .metas .links a { padding: 4px 0; }
+
+    /* Rodapé, aviso e cookies */
+    html:not([data-skin="fm"]) footer { padding: 24px 0; border-top: var(--borda); }
+    html:not([data-skin="fm"]) footer .autor a:hover, html:not([data-skin="fm"]) footer .autor a:focus-visible { color: var(--papel); text-decoration-thickness: 2px; }
+    html:not([data-skin="fm"]) footer :focus-visible, html:not([data-skin="fm"]) .consent :focus-visible, html:not([data-skin="fm"]) .painel :focus-visible { outline: 2px solid var(--tinta); box-shadow: 0 0 0 5px var(--papel); }
+    html:not([data-skin="fm"]) .toast { border: 2px solid var(--papel); }
+    html:not([data-skin="fm"]) .consent { border-top: 2px solid var(--papel); }
+    html:not([data-skin="fm"]) .consent .pf-pill { background: var(--papel); color: var(--tinta); border-color: var(--papel); }
+    html:not([data-skin="fm"]) .consent .pf-pill:hover { background: var(--tinta); color: var(--papel); }
+    html:not([data-skin="fm"]) .consent .pf-pill--contorno { background: var(--tinta); color: var(--papel); }
+    html:not([data-skin="fm"]) .consent .pf-pill--contorno:hover { background: var(--papel); color: var(--tinta); }
+
+    /* Painel de conexões: janela invertida */
+    html:not([data-skin="fm"]) dialog.painel { border-left: 2px solid var(--papel); }
+    html:not([data-skin="fm"]) .painel__dentro { padding: 0 20px 20px; gap: 24px; }
+    html:not([data-skin="fm"]) .painel__cab { min-height: 44px; margin: 0 -20px; padding: 0 12px; background: var(--papel); color: var(--tinta); }
+    html:not([data-skin="fm"]) .painel__cab .label-m { font-weight: 600; }
+    html:not([data-skin="fm"]) .painel__cab button { min-height: 44px; color: var(--tinta); }
+    html:not([data-skin="fm"]) .painel h2 em { color: var(--papel); }
+    html:not([data-skin="fm"]) .bloco { border-top: 2px solid var(--papel); }
+    html:not([data-skin="fm"]) .tile { border: 2px solid var(--papel); min-height: 44px; }
+    html:not([data-skin="fm"]) .tile:hover { background: var(--tinta); box-shadow: 3px 3px 0 var(--papel); }
+    html:not([data-skin="fm"]) .tile[aria-pressed="true"] { background: var(--papel); color: var(--tinta); }
+    html:not([data-skin="fm"]) .tile .label-s { opacity: 1; }
+    html:not([data-skin="fm"]) .campo input[type="text"], html:not([data-skin="fm"]) .campo input[type="password"], html:not([data-skin="fm"]) .campo input[type="url"] { font-family: var(--font-sans); border-bottom: 2px solid var(--papel); }
+    html:not([data-skin="fm"]) .campo input:focus { border-bottom-color: var(--papel); box-shadow: 0 4px 0 var(--papel); }
+    html:not([data-skin="fm"]) .painel .texto-s { opacity: 1; }
+    html:not([data-skin="fm"]) .teste__msg[data-tipo="ok"] { color: var(--papel); }
+    html:not([data-skin="fm"]) .teste__msg[data-tipo="erro"] { background: var(--papel); color: var(--tinta); }
+    html:not([data-skin="fm"]) .painel__rodape > button:first-child { min-height: 44px; }
+
+    @media (max-width: 1100px) {
+    html:not([data-skin="fm"]) .faixa-item { grid-template-columns: 48px 96px minmax(0, 1fr); }
+    }
+    @media (max-width: 700px) {
+    html:not([data-skin="fm"]) .hero, html:not([data-skin="fm"]) main, html:not([data-skin="fm"]) .pf-faixa .wrap { width: calc(100% - 20px); }
+    html:not([data-skin="fm"]) .hero { margin-top: 20px; padding: 0 14px 20px; }
+    html:not([data-skin="fm"]) .hero::before { margin: 0 -14px 16px; }
+    html:not([data-skin="fm"]) main:has(#resultados:not(:empty)), html:not([data-skin="fm"]) main:has(.erro:not([hidden])) { padding: 0 14px 16px; }
+    html:not([data-skin="fm"]) .display-l { font-size: 40px; }
+    html:not([data-skin="fm"]) .filtros { grid-template-columns: 1fr; }
+    html:not([data-skin="fm"]) .faixa-item { grid-template-columns: 96px minmax(0, 1fr); }
+    html:not([data-skin="fm"]) .busca input { font-size: 20px; }
+    html:not([data-skin="fm"]) .faixa-acoes button, html:not([data-skin="fm"]) .faixa-acoes .tag { min-height: 44px; }
     }
   </style>
 </head>
